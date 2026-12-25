@@ -1,0 +1,92 @@
+{
+  "initial_tier": {
+    "type": "int",
+    "description": "已废弃：档位机制已移除，运行期固定完全模式。此项不再生效。",
+    "default": 0
+  },
+  "initial_enabled": {
+    "type": "bool",
+    "description": "仅首次建库生效。安装后请到生活面板或使用「生活开关 开 / 关」。",
+    "default": false
+  },
+  "owner_umo": {
+    "type": "string",
+    "description": "管理员私聊 UMO，未指定时优先首个管理员会话。生活面板已保存的会话优先。",
+    "default": ""
+  },
+  "solo_persona": {
+    "type": "string",
+    "description": "独处人格名称；留空使用框架默认人格",
+    "default": ""
+  },
+  "request_cap_micros": {
+    "type": "int",
+    "description": "每次模型请求保守扣账微元。0 = 不按微元扣账（能跑起来优先）；填具体数值才真正记成本；-1 = 未确认，会让唤醒死在 NO_PRICE。这不是供应商账单。",
+    "default": 0
+  },
+  "solo_search": {
+    "type": "bool",
+    "description": "总开关开启时允许内置网页搜索。搜索工具包另需授权 t:search。此项不控制第三方插件联网。生活面板已保存的设置优先。",
+    "default": false
+  },
+  "solo_tools": {
+    "type": "bool",
+    "description": "独处外部工具总开关。关闭时仅保留日程、手札、作品架等生活功能。生活面板已保存的设置优先。",
+    "default": false
+  },
+  "solo_tool_allow": {
+    "type": "string",
+    "description": "独处允许的目录编号，逗号分隔，如 p:draw,p:vision。留空 = 已接入的全部授权；填了只开放这些。内置搜索另有开关。生活面板已保存的设置优先。",
+    "default": ""
+  },
+  "heartbeat": {
+    "type": "bool",
+    "description": "本地补丁：心跳模式。开启后她一直在线，每隔 heartbeat_interval 秒醒一次、自己找事做（不占每日额外唤醒额度，安静时段仍然不醒）。代价是模型调用次数会成倍上涨。",
+    "default": false
+  },
+  "heartbeat_interval": {
+    "type": "int",
+    "description": "心跳间隔（秒），默认 60。心跳关闭时此项无效。",
+    "default": 60
+  },
+  "use_congling": {
+    "type": "bool",
+    "description": "读取从绫作息及已授权见闻，未安装时独立运行",
+    "default": false
+  },
+  "solo_prompt": {
+    "type": "text",
+    "description": "独处时的补充提示词。留空用内置默认。生活面板保存的设置优先。",
+    "default": ""
+  },
+  "solo_activity_hints": {
+    "type": "text",
+    "description": "独处时“可以做的事”参考文本，不是任务清单。留空用内置默认。",
+    "default": ""
+  },
+  "solo_show_activity_hints": {
+    "type": "bool",
+    "description": "独处上下文里是否附上“可以做的事”。默认开。",
+    "default": true
+  },
+  "fs_block_c": {
+    "type": "bool",
+    "description": "独处默认不动 C 盘的文件（白名单里写的位置除外）。生活面板保存的设置优先。",
+    "default": true
+  },
+  "fs_allow": {
+    "type": "text",
+    "description": "文件白名单：可以直接用的文件夹，每行一个（也可用逗号分隔）。生活面板保存的设置优先。",
+    "default": ""
+  },
+  "fs_deny": {
+    "type": "text",
+    "description": "文件黑名单：一律不许碰的文件夹，每行一个（也可用逗号分隔）。生活面板保存的设置优先。",
+    "default": ""
+  },
+  "fs_rules": {
+    "type": "text",
+    "description": "自定义文件规则：写给独处时的自己看的补充规矩（纯文本）。生活面板保存的设置优先。",
+    "default": ""
+  }
+}

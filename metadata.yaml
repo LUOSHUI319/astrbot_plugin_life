@@ -1,0 +1,10 @@
+name: astrbot_plugin_life
+display_name: 自有日常 · 生活
+author: Codex
+version: 0.5.0
+desc: 独处唤醒、可恢复的牵挂、日程与生活记忆。默认暂停。
+entry: main.py
+icon: logo.png
+support_platforms: []
+repo: https://github.com/LUOSHUI319/astrbot_plugin_life
+astrbot_version: ">=4.13,<5"

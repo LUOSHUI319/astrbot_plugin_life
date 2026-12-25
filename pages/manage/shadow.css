@@ -1,0 +1,16 @@
+.life-review{max-width:880px;margin:12px auto;color:var(--ink);line-height:1.65;text-align:left;overflow-wrap:anywhere}
+.life-review header,.life-review li{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.life-review header{justify-content:space-between;margin-bottom:26px}
+.life-review h1{font-size:26px;letter-spacing:.03em;margin:0}
+.life-review p{margin:4px 0;font-size:14px}
+.life-review button,.review-open{font:inherit;color:var(--ink);background:transparent;min-height:44px;padding:4px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.life-review button:focus-visible,.review-open:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.review-caption{font-size:14px;font-weight:600}
+.life-review ol{margin:14px 0 22px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.life-review li{border-bottom:1px solid var(--line);padding:18px 0;align-items:baseline}
+.life-review li div{flex:1;min-width:0;border-left:2px solid var(--mint);padding-left:16px}
+.life-review time{font-variant-numeric:tabular-nums;font-size:14px}
+.life-review li span{font-size:14px;font-weight:600}
+@media(max-width:640px){.life-review header{gap:8px}.life-review h1{font-size:22px}.life-review li{gap:6px;display:grid;grid-template-columns:1fr auto}.life-review li div{grid-column:1/-1;grid-row:2;padding-left:10px}.life-review li span{grid-column:2;grid-row:1}.review-open{padding:5px 8px}}
+
+.candidate-list{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}.candidate-list h2{font-size:18px;margin:0}.candidate-list ul{list-style:none;padding:0;margin:8px 0}.candidate-row{border-bottom:1px solid var(--line)}.candidate-row button:disabled{opacity:.65;cursor:not-allowed}

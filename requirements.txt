@@ -1,0 +1,4 @@
+tzdata; sys_platform == 'win32'
+httpx>=0.26
+fastapi>=0.110
+pydantic>=2.6

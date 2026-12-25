@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "display_name": "生活",
+    "short_desc": "自主日程、工具选择、持续活动与生活记忆"
+  },
+  "pages": {
+    "manage": {
+      "title": "生活 · 自有日常"
+    }
+  },
+  "views": {
+    "manage": {
+      "title": "生活 · 自有日常"
+    }
+  }
+}
