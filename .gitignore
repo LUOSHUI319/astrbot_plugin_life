@@ -16,3 +16,5 @@ __pycache__/
 *.bak
 *.bak_*
 _*_backup.txt
+# 手札附件是运行时生成的（用户自己的图文），不进版本库、也不进安装包
+pages/manage/media/journal/
