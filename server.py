@@ -6,7 +6,16 @@ from datetime import datetime, timedelta
 from .api import create_app
 from .core import LifeCore
 from .domain import ADMIN, local_day
+from .journal_media import DATA_DIR
 from .storage import Store
+
+
+def default_database(demo=False):
+    """独立预览用的库放在 AstrBot 的插件数据目录里，不往插件目录旁边写。
+
+    <data>/plugins/astrbot_plugin_life → <data>/plugin_data/astrbot_plugin_life/
+    """
+    return DATA_DIR / ('demo.sqlite3' if demo else 'life.sqlite3')
 
 
 def seed_demo(core):
@@ -38,7 +47,7 @@ def main():
     parser.add_argument('--database', type=Path)
     parser.add_argument('--demo', action='store_true')
     args = parser.parse_args()
-    path = args.database or Path(__file__).parent.parent / '.life-data' / ('demo.sqlite3' if args.demo else 'life.sqlite3')
+    path = args.database or default_database(args.demo)
     core = LifeCore(Store(path))
     if args.demo: seed_demo(core)
     with core.store.read() as db:

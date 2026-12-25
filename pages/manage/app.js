@@ -701,6 +701,9 @@ const CHANGELOG = [
         '手札附件改存 data/plugin_data/astrbot_plugin_life/journal/，页面经插件接口读取',
         '搜索工具包的日报与去重表改存 data/plugin_data/astrbot_plugin_life/search/',
       ]},
+      { title: '0.5.3 修订', items: [
+        '独立预览脚本（server.py）的默认数据库改存 data/plugin_data/astrbot_plugin_life/，不再写 .life-data',
+      ]},
     ],
   },
 ];

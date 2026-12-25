@@ -292,7 +292,7 @@ def create_app(core, demo=False, worker=False, media_root=None):
         return JSONResponse({'code': 'BAD_BODY', 'message': f'提交的内容格式不对（{hint}），检查一下再试'}, 422)
 
     @app.get('/api/bootstrap')
-    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.2', 'tools': 'local', 'journal_media': '/api/journal-media/'}
+    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.3', 'tools': 'local', 'journal_media': '/api/journal-media/'}
 
     @app.get('/api/state')
     def state(): return core.snapshot()
@@ -1091,7 +1091,7 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
                 base = here[:-len('bootstrap')] + 'journal-media/'
         except Exception:
             base = ''
-        return ok({'token': '', 'demo': False, 'version': '0.5.2', 'tools': 'host',
+        return ok({'token': '', 'demo': False, 'version': '0.5.3', 'tools': 'host',
                    'journal_media': base})
 
     async def journal_media_view(filename):
