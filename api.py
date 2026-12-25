@@ -292,7 +292,7 @@ def create_app(core, demo=False, worker=False, media_root=None):
         return JSONResponse({'code': 'BAD_BODY', 'message': f'提交的内容格式不对（{hint}），检查一下再试'}, 422)
 
     @app.get('/api/bootstrap')
-    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.0', 'tools': 'local'}
+    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.1', 'tools': 'local'}
 
     @app.get('/api/state')
     def state(): return core.snapshot()
@@ -1082,7 +1082,7 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
 
     async def bootstrap():
         # 面板模式下鉴权由面板登录态承担，页面不再自己发令牌。
-        return ok({'token': '', 'demo': False, 'version': '0.5.0', 'tools': 'host'})
+        return ok({'token': '', 'demo': False, 'version': '0.5.1', 'tools': 'host'})
 
     async def state():
         data=await asyncio.to_thread(core.snapshot)

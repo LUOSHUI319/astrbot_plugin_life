@@ -643,7 +643,7 @@ function settings() {
    第一次发布，先把插件介绍写在这里；以后每版往上加一条。 */
 const CHANGELOG = [
   {
-    version: '0.5.0',
+    version: '0.5.1',
     date: '2026-12-25',
     tag: '首次发布',
     lead: '这是「自有日常 · 生活」的第一个版本。它给 AI 一段属于自己的时间：不聊天的时候也能自己醒来，决定想做点什么，做完把经历留下来。',
@@ -692,6 +692,10 @@ const CHANGELOG = [
         '今天 / 日程 / 生活记忆 / 图册 / 工具 / 唤醒设置 / 更新',
         '独立于 AstrBot 自身界面，浅色深色两套主题',
       ]},
+      { title: '0.5.1 修订', items: [
+        '作者署名改为「洛水 & 望山」',
+        '安装包与仓库剔除运行期数据（手札配图、data/ 临时目录），包体 14 MB',
+      ]},
     ],
   },
 ];
@@ -710,14 +714,14 @@ function changelog() {
           <ul>${(sec.items||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         </section>`).join('')}
     </article>`).join('');
-  return pageHead('更新', `自有日常 · 生活　·　v${esc(CHANGELOG[0]?.version||'0.5.0')}　·　${esc(CHANGELOG[0]?.tag||'首次发布')}`) +
+  return pageHead('更新', `自有日常 · 生活　·　v${esc(CHANGELOG[0]?.version||'0.5.1')}　·　${esc(CHANGELOG[0]?.tag||'首次发布')}`) +
     `<div class="cl-wrap">
        <section class="cl-intro">
          <img class="cl-logo" src="./media/04.webp" alt="自有日常 · 生活">
          <div>
            <h2>自有日常 · 生活</h2>
            <p>让 AI 在不聊天的时候，也有自己的时间。</p>
-           <p class="cl-meta">astrbot_plugin_life · 0.5.0 · 默认暂停，需要管理员开启</p>
+           <p class="cl-meta">astrbot_plugin_life · 0.5.1 · 默认暂停，需要管理员开启</p>
          </div>
        </section>
        ${rels}
