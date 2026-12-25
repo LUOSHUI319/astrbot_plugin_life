@@ -1,6 +1,6 @@
 # 自有日常 · 生活
 
-> AstrBot 插件 ｜ `astrbot_plugin_life` ｜ 版本 **0.5.0** ｜ 作者：Codex
+> AstrBot 插件 ｜ `astrbot_plugin_life` ｜ 版本 **0.5.0** ｜ 作者：洛水 & 望山
 >
 > 官方交流群：**577084969 / 951213204** ｜ 仓库：https://github.com/LUOSHUI319/astrbot_plugin_life
 
@@ -237,5 +237,5 @@
 
 ## 十四、作者与联络
 
-- 作者：Codex
+- 作者：洛水 & 望山
 - 官方交流群：**577084969 / 951213204**

@@ -1,6 +1,6 @@
 name: astrbot_plugin_life
 display_name: 自有日常 · 生活
-author: Codex
+author: "洛水 & 望山"
 version: 0.5.0
 desc: 独处唤醒、可恢复的牵挂、日程与生活记忆。默认暂停。
 entry: main.py
