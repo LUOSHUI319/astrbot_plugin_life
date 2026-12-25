@@ -3,11 +3,12 @@
 为什么单独一个模块：
   · 写手札的地方有两个（bot 的 life_write_journal、面板的写信入口），
     校验规则只能有一份，不然一边放行一边拦；
-  · 图片和视频要落到页面能直接读到的目录里，路径得校验，不能让模型随手
+  · 图片和视频要落到页面能读到的目录里，路径得校验，不能让模型随手
     把 `../../某个文件` 塞进来。
 
-落盘位置：pages/manage/media/journal/<内容 sha1 前 16 位>.<后缀>
-  · 页面用相对路径 ./media/journal/xxx.webp 直接引用，面板和独立预览都认；
+落盘位置：data/plugin_data/astrbot_plugin_life/journal/<内容 sha1 前 16 位>.<后缀>
+  · 运行期数据放 AstrBot 的插件数据目录，不写进插件目录本身；
+  · 页面不直接读文件，走插件接口 api/journal-media/<file>（独立预览也有同名路由）；
   · 按内容哈希命名，同一条手札重复写不会存两份。
 """
 from __future__ import annotations
@@ -20,8 +21,11 @@ from pathlib import Path
 
 from .domain import LifeError
 
-PAGE_ROOT = Path(__file__).resolve().parent / 'pages' / 'manage'
-MEDIA_DIR = PAGE_ROOT / 'media' / 'journal'
+PLUGIN_DIR = Path(__file__).resolve().parent
+# data/plugins/astrbot_plugin_life → data/plugin_data/astrbot_plugin_life
+DATA_DIR = PLUGIN_DIR.parent.parent / 'plugin_data' / PLUGIN_DIR.name
+MEDIA_DIR = DATA_DIR / 'journal'
+LEGACY_DIR = PLUGIN_DIR / 'pages' / 'manage' / 'media' / 'journal'
 SRC_PREFIX = 'media/journal/'
 
 IMAGE_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'}
@@ -36,6 +40,36 @@ MAX_URL = 1000
 STORED_SRC = re.compile(r'^media/journal/[0-9a-f]{16}\.(?:png|jpg|jpeg|webp|gif|avif|mp4|webm|mov|m4v)$')
 # 正文里的位置标记：{{1}} 或 {{1,2}}。写它＝把第几个附件放到这个位置。
 MARK_RE = re.compile(r'\{\{\s*([0-9]+(?:\s*[,，]\s*[0-9]+)*)\s*\}\}')
+# 文件名的形状（也用作对外服务的白名单）
+FILE_RE = re.compile(r'[0-9a-f]{16}\.(?:png|jpg|jpeg|webp|gif|avif|mp4|webm|mov|m4v)')
+
+
+def media_dir() -> Path:
+    """附件目录。第一次用到时把旧位置（插件目录里）的文件搬过来。"""
+    MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        if LEGACY_DIR.is_dir():
+            for old in LEGACY_DIR.iterdir():
+                if old.is_file() and FILE_RE.fullmatch(old.name):
+                    target = MEDIA_DIR / old.name
+                    if not target.exists():
+                        shutil.move(str(old), str(target))
+            try:
+                LEGACY_DIR.rmdir()
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return MEDIA_DIR
+
+
+def file_of(src) -> Path | None:
+    """src（media/journal/<name>）→ 磁盘路径。名字不合规或不存在就给 None。"""
+    name = str(src or '').rsplit('/', 1)[-1]
+    if not FILE_RE.fullmatch(name):
+        return None
+    candidate = media_dir() / name
+    return candidate if candidate.is_file() else None
 
 
 def marker_indexes(raw):
@@ -151,8 +185,7 @@ def _store_file(path: Path) -> dict:
         for chunk in iter(lambda: fh.read(1 << 20), b''):
             digest.update(chunk)
     name = digest.hexdigest()[:16] + ext
-    MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-    target = MEDIA_DIR / name
+    target = media_dir() / name
     if not target.exists():
         shutil.copyfile(path, target)
     row = {'type': kind, 'src': SRC_PREFIX + name}
@@ -222,9 +255,8 @@ def normalise(raw):
                         item['caption'] = caption
                 elif path.startswith(SRC_PREFIX):
                     # 已经是收进来的文件，核对一下还在不在
-                    candidate = (PAGE_ROOT / path).resolve()
-                    candidate.relative_to(MEDIA_DIR.resolve())
-                    if not candidate.is_file():
+                    candidate = file_of(path)
+                    if candidate is None:
                         notes.append('有一条旧的附件已经不在了，跳过')
                         continue
                     kind2 = 'image' if candidate.suffix.lower() in IMAGE_EXT else 'video'

@@ -5,6 +5,8 @@ import json
 import random
 from zoneinfo import ZoneInfo
 
+from astrbot.api import logger
+
 from .core import uid, digest
 from .attention import reserve_slot
 from .domain import ADMIN, BOT, SYSTEM, LifeError, canonical, local_day, quiet_at, text
@@ -96,8 +98,7 @@ class Scheduler:
                 except LifeError as exc:
                     if exc.code!='WINDOW_FULL':raise
                     if d>=today:
-                        import logging
-                        logging.getLogger(__name__).warning('%s',exc.message)
+                        logger.warning('%s',exc.message)
             self._cached_plan=(key,sorted(set(result)))
         with self.core.store.transaction() as db:
             if self.core._profile(db)['revision']!=p['revision']:return
@@ -326,8 +327,7 @@ class Scheduler:
         try:
             await asyncio.to_thread(self._note_progress, context, thought)
         except Exception:
-            import logging
-            logging.getLogger(__name__).debug('[life] 进度记录失败', exc_info=True)
+            logger.debug('[life] 进度记录失败', exc_info=True)
         status='waiting' if thought.get('end_reason')=='step_limit' else 'finished'
         if not await asyncio.to_thread(self._finish, context, entries, status):
             return {'session_id':context['session_id'],'status':'failed','reason':'租约已失效'}
@@ -454,8 +454,7 @@ class Scheduler:
                            (wid, dedupe, now, boundary+900000, now, token, now+30000))
                 wake = dict(db.execute('SELECT * FROM wakes WHERE id=?',(wid,)).fetchone())
         except Exception:
-            import logging
-            logging.getLogger(__name__).debug('[life] 间隔唤醒插入失败', exc_info=True)
+            logger.debug('[life] 间隔唤醒插入失败', exc_info=True)
             return None
         return await self.process_async(wake)
 
@@ -503,8 +502,7 @@ class Scheduler:
             except asyncio.CancelledError:
                 raise
             except Exception:
-                import logging
-                logging.getLogger(__name__).exception('Life worker tick failed; will retry')
+                logger.exception('Life worker tick failed; will retry')
             # 睡到下一自然边界，慢调用期间经过的普通槽不排队。
             interval = max(5, int(self.heartbeat_interval)) * 1000
             delay = (interval - self.core.clock() % interval) / 1000 if self.heartbeat_on else 15

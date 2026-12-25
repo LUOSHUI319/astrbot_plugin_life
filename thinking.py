@@ -1,15 +1,14 @@
 """A solo wake is not a chat event. Only explicitly shared peer data is read."""
 import asyncio
 import datetime
-import logging
 import time
-from .peer_read11 import current_persona, read_fish
 from zoneinfo import ZoneInfo
 
+from astrbot.api import logger
+
+from .peer_read11 import current_persona, read_fish
 from . import care, voice, wake_profile
 from .domain import LifeError
-
-logger = logging.getLogger(__name__)
 
 DEFAULT_SOLO_PROMPT = (
     '现在是属于你自己的独处时间，没有人在等待你回复。\n'

@@ -461,7 +461,7 @@ class LifeCore:
                     body['topic'] = value
                 else: body.pop('topic', None)
             # 2026-12-23：手札可以带配图 / 视频 / 链接。文件本身在 journal_media 里落盘收好，
-            # 这里只管形状——路径必须指向插件自己的 media/journal/，链接必须是 http(s)。
+            # 这里只管形状——路径必须是收进来的 media/journal/<hash>.<ext>（文件在插件数据目录），链接必须是 http(s)。
             if 'media' in body:
                 from .journal_media import check_stored
                 media = check_stored(body.get('media'))

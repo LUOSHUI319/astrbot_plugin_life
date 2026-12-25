@@ -9,9 +9,26 @@ from datetime import datetime
 
 from . import rss
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, "out")
-SEEN_FILE = os.path.join(ROOT, "seen.json")
+def _data_dir():
+    """日报和去重表放 AstrBot 的插件数据目录，不写进插件目录本身。
+
+    这个脚本是被当工具包用子进程跑的（cwd 可能是它自己的目录），
+    所以按自己的位置往上找插件目录：tools/search/search_toolkit/digest.py
+    → 插件目录 <...>/plugins/astrbot_plugin_life → <data>/plugin_data/astrbot_plugin_life。
+    """
+    env = os.environ.get("LIFE_DATA_DIR")
+    if env:
+        return env
+    here = os.path.abspath(__file__)
+    plugin = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(here))))
+    data = os.path.dirname(os.path.dirname(plugin))
+    name = os.path.basename(plugin)
+    return os.path.join(data, "plugin_data", name, "search")
+
+
+DATA_DIR = _data_dir()
+OUT_DIR = os.path.join(DATA_DIR, "out")
+SEEN_FILE = os.path.join(DATA_DIR, "seen.json")
 SEEN_MAX = 4000
 
 
@@ -27,6 +44,7 @@ def load_seen():
 
 def save_seen(links):
     links = list(dict.fromkeys(links))[-SEEN_MAX:]
+    os.makedirs(DATA_DIR, exist_ok=True)
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(links, f, ensure_ascii=False, indent=1)
 

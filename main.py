@@ -14,7 +14,7 @@ from .runtime_guard import RuntimeGuard
 from .migration_preflight import check_existing
 
 
-@register('astrbot_plugin_life', '洛水 & 望山', '自有日常：日程、手札与自主唤醒', '0.5.1')
+@register('astrbot_plugin_life', '洛水 & 望山', '自有日常：日程、手札与自主唤醒', '0.5.2')
 class LifePlugin(Star):
     def __init__(self, context: Context, config=None):
         super().__init__(context)

@@ -292,7 +292,7 @@ def create_app(core, demo=False, worker=False, media_root=None):
         return JSONResponse({'code': 'BAD_BODY', 'message': f'提交的内容格式不对（{hint}），检查一下再试'}, 422)
 
     @app.get('/api/bootstrap')
-    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.1', 'tools': 'local'}
+    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.2', 'tools': 'local', 'journal_media': '/api/journal-media/'}
 
     @app.get('/api/state')
     def state(): return core.snapshot()
@@ -489,13 +489,13 @@ def create_app(core, demo=False, worker=False, media_root=None):
         response.headers['Cache-Control'] = 'public, max-age=86400'
         return response
 
+    @app.get('/api/journal-media/{filename}')
     @app.get('/media/journal/{filename}')
     def journal_media_asset(filename: str):
-        # 2026-12-23：手札自己带的配图 / 视频（独立预览模式用；面板里走相对路径）。
-        if not re.fullmatch(r'[0-9a-f]{16}\.(?:png|jpg|jpeg|webp|gif|avif|mp4|webm|mov|m4v)', filename):
-            return JSONResponse({'message': '附件不存在'}, 404)
-        path = assets / 'media' / 'journal' / filename
-        if not path.is_file(): return JSONResponse({'message': '附件不存在'}, 404)
+        # 手札自己带的配图 / 视频。文件放插件数据目录（data/plugin_data/…），不再放在页面目录里。
+        from . import journal_media
+        path = journal_media.file_of(filename)
+        if path is None: return JSONResponse({'message': '附件不存在'}, 404)
         response = FileResponse(path)
         response.headers['Cache-Control'] = 'public, max-age=86400'
         return response
@@ -1082,7 +1082,28 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
 
     async def bootstrap():
         # 面板模式下鉴权由面板登录态承担，页面不再自己发令牌。
-        return ok({'token': '', 'demo': False, 'version': '0.5.1', 'tools': 'host'})
+        # journal_media：手札附件现在放插件数据目录，页面按这个前缀去拿
+        # （从当前请求的路径推出来，面板把插件 API 挂在 /…/extensions/<plugin>/api/ 下）。
+        base = ''
+        try:
+            here = str(web_request.path or '')
+            if here.endswith('/bootstrap'):
+                base = here[:-len('bootstrap')] + 'journal-media/'
+        except Exception:
+            base = ''
+        return ok({'token': '', 'demo': False, 'version': '0.5.2', 'tools': 'host',
+                   'journal_media': base})
+
+    async def journal_media_view(filename):
+        # 手札的配图 / 视频：文件在 data/plugin_data/astrbot_plugin_life/journal/，
+        # 不走页面静态目录，走这里。
+        from . import journal_media as media
+        path = media.file_of(filename)
+        if path is None:
+            return JSONResponse({'message': '附件不存在'}, 404)
+        response = FileResponse(path)
+        response.headers['Cache-Control'] = 'public, max-age=86400'
+        return response
 
     async def state():
         data=await asyncio.to_thread(core.snapshot)
@@ -1417,6 +1438,7 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
 
     routes = [
         ('/bootstrap', bootstrap, ['GET']),
+        ('/journal-media/<filename>', journal_media_view, ['GET']),
         ('/state', state, ['GET']),
         ('/context', context_view, ['GET']),
         ('/shadow', shadow_view, ['GET']),

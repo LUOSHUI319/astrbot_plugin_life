@@ -1,12 +1,11 @@
 """Bounded solo agent and separate, explicitly scoped capability probes."""
 import asyncio
 import json
-import logging
 import time
 
-from .domain import LifeError
+from astrbot.api import logger
 
-logger = logging.getLogger(__name__)
+from .domain import LifeError
 
 LIFE_TOOL_SECONDS = 15
 # 2026-12-23：15 秒对联网类工具太短（搜索、插件工具经常要 20-40 秒），

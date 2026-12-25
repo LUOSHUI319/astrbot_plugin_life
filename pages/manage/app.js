@@ -696,6 +696,11 @@ const CHANGELOG = [
         '作者署名改为「洛水 & 望山」',
         '安装包与仓库剔除运行期数据（手札配图、data/ 临时目录），包体 14 MB',
       ]},
+      { title: '0.5.2 修订', items: [
+        '日志改用 AstrBot 提供的 logger（不再用 Python 内置 logging）',
+        '手札附件改存 data/plugin_data/astrbot_plugin_life/journal/，页面经插件接口读取',
+        '搜索工具包的日报与去重表改存 data/plugin_data/astrbot_plugin_life/search/',
+      ]},
     ],
   },
 ];

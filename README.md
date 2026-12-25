@@ -1,6 +1,6 @@
 # 自有日常 · 生活
 
-> AstrBot 插件 ｜ `astrbot_plugin_life` ｜ 版本 **0.5.1** ｜ 作者：洛水 & 望山
+> AstrBot 插件 ｜ `astrbot_plugin_life` ｜ 版本 **0.5.2** ｜ 作者：洛水 & 望山
 >
 > 官方交流群：**577084969 / 951213204** ｜ 仓库：https://github.com/LUOSHUI319/astrbot_plugin_life
 
@@ -199,7 +199,7 @@
 ## 十、数据
 
 - 数据库：`data/plugin_data/astrbot_plugin_life/life.sqlite3`（本地 SQLite，单文件）
-- 手札附件：存放在插件页目录下的 `pages/manage/media/journal/`，按内容哈希命名、去重
+- 手札附件：存放在 `data/plugin_data/astrbot_plugin_life/journal/`，按内容哈希命名、去重；页面经插件接口 `api/journal-media/<file>` 读取
 - 审计：记录采用「追加写」的修订表，改过的记录保留历史版本
 - 费用上限为插件侧估算，不是供应商的实际账单
 
@@ -231,7 +231,7 @@
 
 ## 十三、版本
 
-当前：**0.5.1**（首次发布）。更新内容见面板「更新」页与插件根目录的更新记录。
+当前：**0.5.2**（首次发布）。更新内容见面板「更新」页与插件根目录的更新记录。
 
 ---
 

@@ -1,12 +1,12 @@
 """A small text studio. No OS or network access, append-only versions."""
 import asyncio
-import logging
 from dataclasses import dataclass, field
 from typing import Any
-from astrbot.core.agent.tool import FunctionTool
-from .domain import text, LifeError
 
-logger = logging.getLogger(__name__)
+from astrbot.api import logger
+from astrbot.core.agent.tool import FunctionTool
+
+from .domain import text, LifeError
 
 
 @dataclass

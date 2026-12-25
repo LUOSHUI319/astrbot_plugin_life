@@ -90,7 +90,14 @@ function schedule(){
 /* 2026-12-25：手札的附件。位置由写手札的人自己定：
    {{1}} 单独占一行＝整段的大图；跟在句子后面＝贴在一侧、文字绕着走的小图；
    {{1,2}} 写在同一处＝两张并排。不写标记就按顺序排在正文最后。 */
-function noteSrc(m){return './'+String(m.src||'').replace(/^\.?\//,'')}
+function noteSrc(m){
+ /* 手札附件现在在插件数据目录里，不走页面相对路径：
+    bootstrap 会给一个 journal_media 前缀（面板模式是 …/extensions/<插件>/api/journal-media/，
+    独立预览是 /api/journal-media/），拿不到才退回旧路径。 */
+ const name=String((m&&m.src)||'').split('/').pop();
+ const base=(typeof boot!=='undefined'&&boot&&boot.journal_media)||'/api/journal-media/';
+ return base+encodeURIComponent(name);
+}
 function noteGrow(m){return (m&&m.w&&m.h)?(m.w/m.h).toFixed(3):'1'}
 function noteItem(m,mode){
  if(!m)return '';

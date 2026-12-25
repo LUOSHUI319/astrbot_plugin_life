@@ -10,9 +10,7 @@
 
 只读不写：这个替身事件不会进队列、不会产生消息、不会落库。
 """
-import logging
-
-logger = logging.getLogger(__name__)
+from astrbot.api import logger
 
 
 class _NoTrace:
