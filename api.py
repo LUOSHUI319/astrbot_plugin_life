@@ -54,6 +54,10 @@ class CollectionSeenBody(StrictBody):
     id: str = Field(min_length=1, max_length=80)
 
 
+class MediaDataBody(StrictBody):
+    src: str = Field(min_length=1, max_length=200)
+
+
 class WakeLogBody(StrictBody):
     limit: int = Field(default=30, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
@@ -383,6 +387,9 @@ def create_app(core, demo=False, worker=False, media_root=None):
 
     @app.post('/api/collection/seen')
     def collection_seen(body: CollectionSeenBody): return core.see_collection(body.id)
+
+    @app.post('/api/media-data')
+    def media_data(body: MediaDataBody): return media_data_url(body.src)
 
     @app.post('/api/guestbook')
     def guestbook_add(body: GuestbookBody):
@@ -995,6 +1002,50 @@ def ok(data):
     return {'status': 'ok', 'data': data}
 
 
+# 图片内容转成 data: URL 给页面。
+# 为什么要有这一条：AstrBot 面板把插件页塞在 sandbox iframe 里（只有 allow-scripts），
+# 页面是不透明源，<img src> 直连插件接口带不上登录态 —— 401 之后被浏览器当垃圾挡掉
+# （ERR_BLOCKED_BY_ORB），图就是一块黑。页面那边改用 bridge.apiGet 走这条，
+# 拿到 base64 再塞回 <img>。独立预览（没有 bridge）仍旧走 /api/journal-media/<名字>。
+MEDIA_MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+              '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif'}
+
+
+def sniff_image_mime(path):
+    """按文件头认图片格式。生图工具常把 JPEG 存成 .png，光看后缀会认错。"""
+    try:
+        with open(path, 'rb') as fh:
+            head = fh.read(16)
+    except OSError:
+        return ''
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if head[:4] in (b'GIF87a', b'GIF89a'):
+        return 'image/gif'
+    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+        return 'image/webp'
+    if head[4:8] == b'ftyp' and head[8:12] in (b'avif', b'avis'):
+        return 'image/avif'
+    return ''
+
+
+def media_data_url(src):
+    from . import journal_media
+    path = journal_media.file_of(src)
+    if path is None:
+        raise LifeError('NOT_FOUND', '图片不存在', 404)
+    if path.suffix.lower() not in MEDIA_MIME:
+        raise LifeError('MEDIA_TYPE', '这里只给图片', 415)
+    mime = sniff_image_mime(path) or MEDIA_MIME.get(path.suffix.lower(), 'image/png')
+    if path.stat().st_size > 16 * 1024 * 1024:
+        raise LifeError('MEDIA_TOO_LARGE', '这张图太大了（16MB 以内）', 413)
+    import base64
+    return {'src': str(src), 'mime': mime,
+            'data': 'data:%s;base64,%s' % (mime, base64.b64encode(path.read_bytes()).decode())}
+
+
 # 系统文件夹对话框：浏览器没有这个能力，只能在跑着 AstrBot 的那台机器上弹。
 # 没桌面的环境（服务、远程会话）会卡到超时，所以前端永远留一条"手动填路径"。
 PICK_SCRIPT = r'''
@@ -1185,6 +1236,10 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
     async def collection_seen():
         body = CollectionSeenBody(**await read_body())
         return ok(await asyncio.to_thread(core.see_collection, body.id))
+
+    async def media_data():
+        body = MediaDataBody(**await read_body())
+        return ok(await asyncio.to_thread(media_data_url, body.src))
 
     async def guestbook_add():
         body = GuestbookBody(**await read_body())
@@ -1500,6 +1555,7 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
         ('/sessions/<session_id>/messages', messages, ['GET']),
         ('/wake-log', wake_log, ['POST']),
         ('/collection/seen', collection_seen, ['POST']),
+        ('/media-data', media_data, ['POST']),
         ('/guestbook', guestbook_add, ['POST']),
         ('/guestbook/delete', guestbook_delete, ['POST']),
         ('/records', write, ['POST']),

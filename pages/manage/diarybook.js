@@ -198,7 +198,7 @@ function createPage(model, side = "right", measuring = false) {
   if(model.kind==='front'){
     page.classList.add('frontispiece');
     const byline=(state.signature||'')+'　著';
-    const cover=bridge.cover&&bridge.cover.src?bridge.cover:null;
+    const cover=bridge.cover&&(bridge.cover.src||bridge.cover.media)?bridge.cover:null;
     if(cover){
       /* 这本书有封面图了。两种排法由她自己选：
          baked　= 图里自带书名（生图时就画进去），书页上不再叠字；
@@ -207,7 +207,9 @@ function createPage(model, side = "right", measuring = false) {
       page.classList.add('has-cover',baked?'cover-baked':'cover-typeset');
       const plate=makeElement('div','front-plate');
       const art=makeElement('img','front-art');
-      art.src=cover.src; art.alt=''; art.decoding='async'; art.loading='eager';
+      art.src=cover.src||''; art.alt=''; art.decoding='async'; art.loading='eager';
+      /* 面板模式下 src 是空的：内容由 bridge.hydrate 通过 apiGet 取回来再填（iframe 里 img 带不上登录态） */
+      if(cover.media)art.dataset.media=cover.media;
       plate.append(art); page.append(plate);
       if(baked){
         page.append(makeElement('p','byline cover-byline',byline));
@@ -383,6 +385,7 @@ function mountPage(target, model, side) {
   const page = createPage(model,side);
   page.id = target.id; target.replaceWith(page);
   if (side==="left") el.left=page; else el.right=page;
+  if (typeof bridge.hydrate==='function') { try { bridge.hydrate(page); } catch {} }
 }
 function renderSpread() {
   if (!visibleCount()) {

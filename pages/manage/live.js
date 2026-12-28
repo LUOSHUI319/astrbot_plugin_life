@@ -98,12 +98,47 @@ function noteSrc(m){
  const base=(typeof boot!=='undefined'&&boot&&boot.journal_media)||'/api/journal-media/';
  return base+encodeURIComponent(name);
 }
+/* 图片怎么进页面
+   独立预览：直接 <img src="/api/journal-media/名字"> 就行。
+   面板：插件页被塞在 sandbox iframe 里（只有 allow-scripts，没有 allow-same-origin），
+   页面是不透明源，<img> 直连插件接口带不上登录态 —— 401 回来再被浏览器按 ORB 一挡，
+   图上就是一块黑。所以面板模式下内容走 bridge 的 apiGet（父窗口有登录态），
+   拿回 data: URL 存进缓存，再塞给 <img data-media="…">。 */
+const mediaCache=new Map(),mediaPending=new Map();
+const inPanel=()=>typeof getBridge==='function'&&!!getBridge();
+function mediaSrc(src){           /* 能立刻写进 src 的值；面板模式下先是空，等 hydrateMedia 填 */
+ const key=String(src||'');
+ if(!key)return '';
+ return mediaCache.get(key)||(inPanel()?'':noteSrc({src:key}));
+}
+function loadMedia(src){
+ const key=String(src||'');
+ if(!key)return Promise.resolve('');
+ if(mediaCache.has(key))return Promise.resolve(mediaCache.get(key));
+ if(mediaPending.has(key))return mediaPending.get(key);
+ const p=api('/media-data',{src:key})
+  .then(r=>{const d=(r&&r.data)||'';if(d)mediaCache.set(key,d);mediaPending.delete(key);return d})
+  .catch(()=>{mediaPending.delete(key);return ''});
+ mediaPending.set(key,p);
+ return p;
+}
+function hydrateMedia(root){
+ const scope=root&&root.querySelectorAll?root:document;
+ scope.querySelectorAll('img[data-media]').forEach(img=>{
+  const key=img.dataset.media;if(!key)return;
+  const ready=u=>{if(u&&img.getAttribute('src')!==u){img.src=u;const a=img.closest('a[data-media-link]');if(a)a.href=u}};
+  const hit=mediaCache.get(key);
+  if(hit)return ready(hit);
+  if(!inPanel())return ready(noteSrc({src:key}));
+  loadMedia(key).then(ready);
+ });
+}
 function noteGrow(m){return (m&&m.w&&m.h)?(m.w/m.h).toFixed(3):'1'}
 function noteItem(m,mode){
  if(!m)return '';
  if(m.type==='image'){
-  const src=noteSrc(m),cap=m.caption?`<span class="note-cap">${esc(m.caption)}</span>`:'';
-  const pic=`<a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src)}" alt="${esc(m.caption||'手札配图')}"></a>`;
+  const key=String(m.src||''),src=mediaSrc(key)||noteSrc(m),cap=m.caption?`<span class="note-cap">${esc(m.caption)}</span>`:'';
+  const pic=`<a href="${esc(src)}" data-media-link="${esc(key)}" target="_blank" rel="noopener"><img loading="lazy" data-media="${esc(key)}" src="${esc(src)}" alt="${esc(m.caption||'手札配图')}"></a>`;
   return mode==='float'?`<span class="note-float-item">${pic}${cap}</span>`
    :`<figure class="note-fig-item" style="flex-grow:${noteGrow(m)}">${pic}${cap}</figure>`;
  }
@@ -288,7 +323,7 @@ function hookRules(){
 function stash(){if(!bindState)return;const b=bindState;if($('#bind-flow'))b.flow=$('#bind-flow').value;if($('#bind-provider'))b.api.provider_id=$('#bind-provider').value;if($('#bind-url'))Object.assign(b.api,{base_url:$('#bind-url').value,model:$('#bind-model').value});if($('[data-bind-tool]'))b.picked=all('[data-bind-tool]:checked').map(x=>x.dataset.bindTool)}
 function themeChange(t){setTheme(t);document.body.dataset.theme=t==='dark'?'night':'dusk';document.body.dataset.skin=t;try{localStorage.setItem('life-theme',document.body.dataset.theme)}catch{}}
 function beforeRender(){paused=!profile().enabled;const page=['focus','activities'].includes(view)?'schedule':view;all('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===page?'page':'false'));if(['focus','activities'].includes(view)&&$('.lp-page'))$('#main').insertAdjacentHTML('afterbegin',`<div class="lp-nav">${[['schedule','日程'],['focus','牵挂'],['activities','持续活动']].map(([k,v])=>`<button data-view="${k}" aria-pressed="${view===k}">${v}</button>`).join('')}</div>`)}
-function afterRender(){status();if(view==='today')updateCover();if(view==='gallery')gridArt();if(view==='settings')hookRules();
+function afterRender(){status();hydrateMedia();if(view==='today')updateCover();if(view==='gallery')gridArt();if(view==='settings')hookRules();
  if(view==='today'&&$('.journal'))$('.journal').dataset.noteId=records('journal').filter(r=>r.payload.source!=='system_fact').sort((a,b)=>b.written_at-a.written_at)[0]?.id||'';
  if(view==='focus')$('#lp-date').onchange=e=>{focusDayPick=e.target.value;focusPage=0;render()};
  if(view==='capabilities'){
@@ -352,13 +387,14 @@ const bookChapters=id=>(state.drafts||[]).filter(d=>(d.collection||'')===id).sor
 
 /* 书的封面：她自己画的图（collections.cover，跟手札配图同目录），书架与书页都用它 */
 const coverSrc=b=>(b&&b.cover)?noteSrc({src:b.cover}):'';
+const hasCover=b=>!!(b&&b.cover);
 function bookCard(b){
  const chs=bookChapters(b.id);
  const fresh=(b.updated_at||0)>(b.seen_at||0);
  const last=chs.reduce((m,d)=>Math.max(m,d.written_at||0),0);
- const art=coverSrc(b);
+ const art=hasCover(b);
  return `<button type="button" class="bk${art?' has-art':''}" data-book="${esc(b.id)}" aria-label="翻开《${esc(b.title)}》">
-  ${art?`<img class="bk-art" src="${esc(art)}" alt="" loading="lazy" decoding="async">`:''}
+  ${art?`<img class="bk-art" data-media="${esc(b.cover)}" src="${esc(mediaSrc(b.cover))}" alt="" loading="lazy" decoding="async">`:''}
   <span class="bk-cap">
    <span class="bk-name">${esc(b.title)}</span>
    ${(!art&&b.brief)?`<span class="bk-brief">${esc(b.brief)}</span>`:''}
@@ -421,7 +457,9 @@ async function openBook(id,from){
  if(!rows||rows[0]?.version!==c.version){rows=await api('/draft-history',{title:c.title});if(!Array.isArray(rows)||!rows.length)throw Error('篇目载入失败');workLoaded.set(c.title,rows)}
  items[i]={title:c.title,tags:[b.title],versions:rows,selected:0,...edition(rows[0])};}}
  await Promise.all(Array.from({length:4},worker));if(!valid())return;
- await window.ConglingDiaryBook.mount(host,{title:b.title,brief:b.brief,version:edition,cover:coverSrc(b)?{src:coverSrc(b),mode:b.cover_mode==='baked'?'baked':'typeset'}:null,get:async()=>({items,signature:displayName,enabled:false}),post:async()=>false});
+ const cover=hasCover(b)?{src:mediaSrc(b.cover),media:b.cover,mode:b.cover_mode==='baked'?'baked':'typeset'}:null;
+ await window.ConglingDiaryBook.mount(host,{title:b.title,brief:b.brief,version:edition,cover,hydrate:root=>hydrateMedia(root),get:async()=>({items,signature:displayName,enabled:false}),post:async()=>false});
+ hydrateMedia(host);
  if(!valid())return;
  /* 等开场动画翻到差不多（至少 760ms），再把真正的书页放出来 */
  const rest=Math.max(0,760-(performance.now()-t0));

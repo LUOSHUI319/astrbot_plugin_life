@@ -65,6 +65,9 @@
 ### 修
 
 - 面板嵌在 iframe 里**没有弹窗权限**，`confirm()` / `prompt()` 一律静默失效（`window.confirm` 永远返回 false）—— 留言「撤下」改成页面内的确认框
+- 面板的插件页在 sandbox iframe 里（没有 `allow-same-origin`），`<img>` 直连插件接口带不上登录态，
+  401 之后被浏览器按 ORB 挡掉 —— 封面图与手札配图改走 `POST /api/media-data` 取回 base64 再塞回 `<img>`（独立预览仍是直接路径）
+- 按文件头认图片 MIME：生图工具常把 JPEG 存成 `.png`，光看后缀会认错
 - 「更新」页支持 `**加粗**` 与 `==强调色==` 两种轻标记
 
 ---

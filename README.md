@@ -207,7 +207,12 @@ life_studio(action='cover', collection='数九与消寒图', image='')   # 撤�
 | `typeset` | 图只当画，书名 / 简介 / 署名另排在封面下缘的墨色渐层上（默认） |
 
 封面图跟手札配图存在同一个目录（`data/plugin_data/astrbot_plugin_life/journal/`），
-走同一套校验（只认图片 / 有大小上限 / 按内容哈希命名），页面经 `/api/journal-media/<名字>` 读。
+走同一套校验（只认图片 / 有大小上限 / 按内容哈希命名）。
+
+页面读图有两条路：独立预览直接走 `/api/journal-media/<名字>`；AstrBot 面板里插件页被放进
+sandbox iframe（没有 `allow-same-origin`），`<img>` 直连插件接口带不上登录态（401 之后还会被
+浏览器按 ORB 挡掉），所以改走 `POST /api/media-data {src}` 取回 `data:` URL 再塞回 `<img>`
+（按文件头认 MIME，生图工具把 JPEG 存成 `.png` 也认得出）。
 书架上：有封面的铺满整格 + 书名压底；没封面的还是纸面书脊。
 数据在 `collections` 表 + `drafts.collection` 列（封面是 `cover` / `cover_mode` / `cover_at` 三列）；
 老库迁移时没有归处的稿子先进「散页」，不会丢。

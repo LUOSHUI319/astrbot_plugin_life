@@ -696,6 +696,7 @@ const CHANGELOG = [
       ]},
       { title: '修', items: [
         '面板嵌在 iframe 里**没有弹窗权限**，confirm() / prompt() 一律静默失效（window.confirm 永远返回 false）—— 留言「撤下」改成页面内的确认框',
+        '面板的插件页在 sandbox iframe 里（没有 allow-same-origin），**img 直连插件接口带不上登录态**，401 之后被浏览器当垃圾挡掉（ORB）—— 封面图与手札配图改走接口取 base64 再塞回 img，==图这才显示得出来==',
       ]},
     ],
   },
