@@ -14,7 +14,7 @@ from .runtime_guard import RuntimeGuard
 from .migration_preflight import check_existing
 
 
-@register('astrbot_plugin_life', '洛水 & 望山', '自有日常：日程、手札与自主唤醒', '0.5.3')
+@register('astrbot_plugin_life', '洛水 & 望山', '自有日常：日程、手札与自主唤醒', '0.6.0')
 class LifePlugin(Star):
     def __init__(self, context: Context, config=None):
         super().__init__(context)
@@ -369,6 +369,8 @@ class LifePlugin(Star):
             from .wake_context import WakeEvent
             if isinstance(event, WakeEvent):
                 return
+            # 自己发出去过的消息，它的来路跟着这一轮一起被看到（只给自己看，不进历史）
+            await self._attach_chat_context(event, request)
             message_text = event.get_message_str()
             from .recall import PROGRESS_WORDS
             wants_recent = any(w in message_text for w in ('最近','今天','手札','安排','做了什么','在忙'))
@@ -405,6 +407,33 @@ class LifePlugin(Star):
         except Exception as exc:
             from astrbot.api import logger
             logger.debug(f'[life] 近况注入失败: {exc!r}')
+
+    async def _attach_chat_context(self, event, request):
+        """把「这条消息当初为什么发」挂进这一轮请求。
+
+        聊天窗口里只有图和那一两句话；这几行只给模型看——
+        挂在 extra_user_content_parts 上并且 mark_as_temp：不进历史，
+        也不改 system_prompt，不会打断前缀缓存。
+        """
+        try:
+            from . import chat_context
+            umo = str(getattr(event, 'unified_msg_origin', '') or '')
+            if not umo:
+                return
+            rows = await asyncio.to_thread(chat_context.pending, self.core, umo)
+            if not rows:
+                return
+            parts = getattr(request, 'extra_user_content_parts', None)
+            if not isinstance(parts, list):
+                return
+            from astrbot.core.agent.message import TextPart
+            existing = ''.join(str(getattr(x, 'text', '') or '') for x in parts)
+            if '<!--life:msgctx-->' in existing:
+                return
+            parts.append(TextPart(text=chat_context.render(rows)).mark_as_temp())
+        except Exception as exc:
+            from astrbot.api import logger
+            logger.debug(f'[life] 消息来路挂载失败: {exc!r}')
 
     async def terminate(self):
         async with self._lifecycle:

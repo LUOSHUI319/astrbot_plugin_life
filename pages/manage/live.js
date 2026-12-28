@@ -1,6 +1,6 @@
 const Live=(()=>{
 const all=s=>Array.from(document.querySelectorAll(s));let theme='light',paused=false,group='全部',query='',viewing='';
-const paths={news:'M5 4h10l4 4v12H5zM9 11h6M9 15h6M9 7h3',today:'M3 10 12 3l9 7v10H3zM9 20v-6h6v6',plan:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',memory:'M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16',gallery:'M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 6M8 8h.1',tools:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6m-3-3h6',rules:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4v4h4V4zM14 10v4h4v-4zM6 16v4h4v-4z',light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',dark:'M20 14a9 9 0 0 1-10-11A9.4 9.4 0 1 0 20 14Z M18 3v6m-3-3h6',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',cross:'M6 6l12 12M6 18 18 6',plus:'M12 4v16M4 12h16',pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',expand:'M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5',pen:'M4 20l1-5L17 3l4 4-12 12zM14 6l4 4M4 21h16',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',star:'M12 1Q12 11 22 12 12 13 12 23 11 13 2 12 11 11 12 1Z',bell:'M5 16l1-7a6 6 0 0 1 12 0l1 7 2 2H3zM10 21h4',check:'M4 12l5 5L20 6',heart:'M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',music:'M9 17V6l11-3v12M9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0',cloud:'M7 18a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z',arrow:'M4 12h16m-6-6 6 6-6 6'};
+const paths={note:'M4 4h16v12H9l-5 4zM8 8h8M8 12h5',news:'M5 4h10l4 4v12H5zM9 11h6M9 15h6M9 7h3',today:'M3 10 12 3l9 7v10H3zM9 20v-6h6v6',plan:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',memory:'M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16',gallery:'M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 6M8 8h.1',tools:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6m-3-3h6',rules:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4v4h4V4zM14 10v4h4v-4zM6 16v4h4v-4z',light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',dark:'M20 14a9 9 0 0 1-10-11A9.4 9.4 0 1 0 20 14Z M18 3v6m-3-3h6',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',cross:'M6 6l12 12M6 18 18 6',plus:'M12 4v16M4 12h16',pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',expand:'M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5',pen:'M4 20l1-5L17 3l4 4-12 12zM14 6l4 4M4 21h16',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',star:'M12 1Q12 11 22 12 12 13 12 23 11 13 2 12 11 11 12 1Z',bell:'M5 16l1-7a6 6 0 0 1 12 0l1 7 2 2H3zM10 21h4',check:'M4 12l5 5L20 6',heart:'M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',music:'M9 17V6l11-3v12M9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0',cloud:'M7 18a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z',arrow:'M4 12h16m-6-6 6 6-6 6'};
 const icon=n=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[n]}"/></svg>`;
 const art=id=>`./media/${id}.webp`, photo=id=>images.find(x=>x.id===id), img=(id,cls='',lazy=false)=>`<img ${lazy?'loading="lazy"':''} class="${cls}" alt="${photo(id).caption}" src="${art(id)}">`;
 const pill=(s,cls='')=>`<span class="pill ${cls}">${s}</span>`,link=(k,s)=>`<button class="link" data-view="${k}">${s}${icon('right')}</button>`,head=(i,s,a='')=>`<div class="between section-head"><h2 class="section-title">${icon(i)}${s}</h2>${a}</div>`,title=(s,sub,a='')=>`<div class="between title"><div><h1>${s}</h1><p>${sub}</p></div>${a}</div>`,line=(s,v,sub='')=>`<div class="switchline"><div>${s}${sub?`<small>${sub}</small>`:''}</div>${v}</div>`;
@@ -14,7 +14,7 @@ function openPanel(s,cls=''){modal.className=cls;$('#panel').innerHTML=`<button 
 function setTheme(t){theme=t;store('theme',t);document.documentElement.dataset.theme=t;all('.themes button').forEach(b=>b.setAttribute('aria-pressed',b.id===t));$('#profile').innerHTML=img(t==='light'?'04':'10');if($('.hero'))updateCover()}
 function status(){document.body.classList.toggle('paused',paused);all('[data-live=pause]').forEach(b=>b.innerHTML=icon(paused?'play':'pause')+(paused?'恢复唤醒':'暂停唤醒'));all('.status').forEach(el=>el.innerHTML='<i class="dot"></i>'+(paused?'唤醒已暂停':'自主唤醒中'))}
 function updateCover(){const id=selected[theme],set=sets[theme],idx=set.indexOf(id),hero=$('.hero');hero.querySelector('img').src=art(id);hero.querySelector('img').alt=photo(id).caption;hero.style.setProperty('--y',({'02':13,'01':19,'03':16,'11':19,'56':16,'83':20,'62':18,'18':13,'92':23,'96':18}[id]??(photo(id).ratio<1?11:22))+'%');$('.cover-count').textContent=idx<0?'自选':`0${idx+1} / 05`;$('.expand').dataset.art=id}
-function cover(){return `<section class="hero">${img(selected[theme],'heroimg')}<div class="hero-copy"><svg class="stars" viewBox="0 0 600 330" aria-hidden="true"><g fill="currentColor" stroke="none">${[[30,72,6],[348,53,7],[459,120,12],[415,253,5],[18,240,4],[472,281,5],[510,87,4],[155,33,3],[332,171,4]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12"/>`).join('')}</g></svg><div class="date">${esc(state.today)} ${icon('star')} ${weekdayName(state.today)}</div><h1>${esc(displayName)}的日常</h1><p>今天醒来 ${state.today_count||0} 次，留下 ${todayNotes()} 则手札。</p><div class="flex hero-actions">${addBtn}<button class="btn outline" data-live="pause"></button><button class="btn outline" data-view="settings" data-tab="rules">${icon('rules')}唤醒设置</button></div></div><button class="expand" aria-label="查看完整封面">${icon('expand')}</button><div class="flex cover-controls"><button data-cover="-1" aria-label="上一张封面">${icon('left')}</button><span class="cover-count"></span><button data-cover="1" aria-label="下一张封面">${icon('right')}</button></div></section>`}
+function cover(){return `<section class="hero">${img(selected[theme],'heroimg')}<div class="hero-copy"><svg class="stars" viewBox="0 0 600 330" aria-hidden="true"><g fill="currentColor" stroke="none">${[[30,72,6],[348,53,7],[459,120,12],[415,253,5],[18,240,4],[472,281,5],[510,87,4],[155,33,3],[332,171,4]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12"/>`).join('')}</g></svg><div class="date">${esc(state.today)} ${icon('star')} ${weekdayName(state.today)}</div><h1>${esc(displayName)}的日常</h1><p>今天醒来 ${state.today_count||0} 次，留下 ${todayNotes()} 则手札。</p><div class="flex hero-actions">${addBtn}<button class="btn outline" data-note-new="1">${icon('note')}写留言</button><button class="btn outline" data-live="pause"></button><button class="btn outline" data-view="settings" data-tab="rules">${icon('rules')}唤醒设置</button></div></div><button class="expand" aria-label="查看完整封面">${icon('expand')}</button><div class="flex cover-controls"><button data-cover="-1" aria-label="上一张封面">${icon('left')}</button><span class="cover-count"></span><button data-cover="1" aria-label="下一张封面">${icon('right')}</button></div></section>`}
 function scene(id,home=false){const a=photo(id);const name=home?a.caption.split('·')[0]:a.caption.replace(/^(横幅封面|不同心情肖像|个人肖像|头像|个人空间)·/,'');return `<button class="scene ${a.ratio<1?'portrait':''}" data-art="${id}">${img(id,'',true)}<span>${name}</span>${icon(favourites.has(id)?'heart':'expand')}</button>`}
 const groups=['全部','收藏',...new Set(images.map(x=>x.group))];
 const filtered=()=>images.filter(a=>(group==='全部'||group==='收藏'&&favourites.has(a.id)||a.group===group)&&(a.id+a.caption+a.group).includes(query.trim()));
@@ -23,7 +23,7 @@ function gridArt(){const items=filtered();$('.gallery').innerHTML=items.length?i
 let artSet=[];
 function viewer(id,init=true){if(init)artSet=(view==='gallery'?filtered():images).map(a=>a.id);viewing=id;const a=photo(id);openPanel(`<div class="viewer"><button class="prev" aria-label="上一张" data-step="-1">${icon('left')}</button>${img(id)}<button class="next" aria-label="下一张" data-step="1">${icon('right')}</button></div><div class="between art-actions"><div><h3>${a.caption}</h3><small>${artSet.indexOf(id)+1} / ${artSet.length}　·　${a.group}</small></div><div class="flex"><button class="ico" id="fav" data-act="fav" aria-label="收藏" aria-pressed="${favourites.has(id)}">${icon('heart')}</button><button class="btn" data-act="set">设为${theme==='light'?'晨光':'星海'}封面</button></div></div>`,'lightbox')}
 function step(d){viewer(artSet[(artSet.indexOf(viewing)+d+artSet.length)%artSet.length],false)}
-const navKeys={today:'今天',schedule:'日程',journal:'生活记忆',gallery:'图册',capabilities:'工具',settings:'唤醒设置',changelog:'更新'};
+const navKeys={today:'今天',schedule:'日程',journal:'生活记忆',guestbook:'留言板',works:'作品架',wakeLog:'唤醒日志',gallery:'图册',capabilities:'工具',settings:'唤醒设置',changelog:'更新'};
 const todayNotes=()=>records('journal').filter(r=>r.payload.day===state.today&&r.payload.source!=='system_fact').length;
 const addBtn=`<button class="btn" data-action="new-schedule">${icon('plus')}留个安排</button>`;
 const toast=notify;
@@ -306,10 +306,21 @@ function start(){
  },true);
  document.addEventListener('input',e=>{if(view==='focus'&&e.target.id==='search')focusPage=0},true);
  document.addEventListener('submit',e=>{if(e.target.id==='activity-create-form'){activityFilter='all';activityPage=0}},true);
- const icons=['today','plan','memory','gallery','tools','rules','news'];$('nav').innerHTML=Object.entries(navKeys).map(([k,n],i)=>`<button data-view="${k}">${icon(icons[i])}<span>${n}</span></button>`).join('');for(const t of ['light','dark'])$('#'+t).innerHTML=icon(t);
+ document.addEventListener('change',e=>{if(e.target.id==='gb-index')gbGo(+e.target.value)});
+ document.addEventListener('submit',e=>{if(e.target.id==='note-form'){e.preventDefault();sendNote()}});
+ const icons=['today','plan','memory','note','pen','clock','gallery','tools','rules','news'];$('nav').innerHTML=Object.entries(navKeys).map(([k,n],i)=>`<button data-view="${k}">${icon(icons[i])}<span>${n}</span></button>`).join('');for(const t of ['light','dark'])$('#'+t).innerHTML=icon(t);
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  try{if(d.theme)return themeChange(d.theme);if(!state)return;
  if(d.read){selectedNote=d.read;render();const el=$('.lj-reader');if(el&&el.getBoundingClientRect().top<80)el.scrollIntoView({block:'start'});return}
+ /* 面板在 sandbox iframe 里，confirm() 会被静默拦掉 —— 用页面自己的确认框 */
+ if(d.gbdel!==undefined){gbDropAsk(d.gbdel);return}
+ if(d.dropYes!==undefined){await gbDropDo();return}
+ if(d.gbi!==undefined){gbGo(+d.gbi);return}
+ if(d.gbp!==undefined){gbPaper=+d.gbp;try{localStorage.setItem('life-paper',gbPaper)}catch{}gbGo($('#gb-index').value);return}
+ if(d.noteNew){openNoteDialog();return}
+ if(d.book){openBook(d.book,b);return}
+ if(d.wlsrc!==undefined){if(wlSource!==d.wlsrc){wlSource=d.wlsrc;wlItems=[];wlTotal=0;repaintWakeLog();wlReload()}return}
+ if(d.wlmore!==undefined){wlMore();return}
  if(b.id==='profile'){view='settings';settingsTab='appearance';return render()}
  if(d.live==='pause')return $('#wake-toggle').click();
  if(d.live==='now'){if(!profile().enabled)return notify('请先开启唤醒');const reason=prompt('这次为什么叫醒她？','管理员手动唤醒');if(!reason?.trim())return;await api('/wake-now',{reason,op_id:op()});await reload();notify('已排入管理员唤醒，稍后可在唤醒记录中查看');return}
@@ -323,9 +334,216 @@ function start(){
  }catch(e){notify(e.message)}});
  document.addEventListener('input',e=>{if(e.target.id==='art-query'){query=e.target.value;gridArt()}});
  document.addEventListener('keydown',e=>{if(modal.open&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)});
+ 
  setInterval(()=>{if(view==='today'&&!document.hidden&&!$('dialog[open]')&&state)reload().catch(()=>{})},30000);
 }
-return {start,today,theme:themeChange,afterRender,beforeRender,gallery,stash,rules,peer,schedule,journal,resetSelection,focus,activities,checkpoint};
+/* ---- 作品架（书架） -------------------------------------------------------
+   一本「书」= collections 里的一条；书里的「一篇」= drafts 里同一个 title 的各版本。
+   /api/state 给 collections + 每篇最新一版（带 collection 字段），
+   点开某本某篇才去 /api/draft-history 拉那一篇的全部版本。 */
+
+const workLoaded=new Map();
+/* 字数 / 版本数是后加的字段：插件还没重载时 state 里没有，就先不显示，别摆个假的「0 字」。 */
+const workChars=n=>n==null?'':(n>=10000?(n/10000).toFixed(1)+' 万字':n+' 字');
+const workWhen=ms=>{const d=new Date(Number(ms));return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const shelfBooks=()=>state.collections||[];
+const bookOf=id=>shelfBooks().find(b=>b.id===id)||null;
+const bookChapters=id=>(state.drafts||[]).filter(d=>(d.collection||'')===id).sort((a,b)=>(a.written_at||0)-(b.written_at||0));
+
+/* 书的封面：她自己画的图（collections.cover，跟手札配图同目录），书架与书页都用它 */
+const coverSrc=b=>(b&&b.cover)?noteSrc({src:b.cover}):'';
+function bookCard(b){
+ const chs=bookChapters(b.id);
+ const fresh=(b.updated_at||0)>(b.seen_at||0);
+ const last=chs.reduce((m,d)=>Math.max(m,d.written_at||0),0);
+ const art=coverSrc(b);
+ return `<button type="button" class="bk${art?' has-art':''}" data-book="${esc(b.id)}" aria-label="翻开《${esc(b.title)}》">
+  ${art?`<img class="bk-art" src="${esc(art)}" alt="" loading="lazy" decoding="async">`:''}
+  <span class="bk-cap">
+   <span class="bk-name">${esc(b.title)}</span>
+   ${(!art&&b.brief)?`<span class="bk-brief">${esc(b.brief)}</span>`:''}
+   <span class="bk-meta"><i>${chs.length} 篇</i><i>${last?workWhen(last):''}</i></span>
+  </span>
+  ${fresh?'<i class="bk-new" title="这本新添了内容">新</i>':''}
+ </button>`;
+}
+function works(){
+ const all=state.drafts||[];
+ let books=shelfBooks().filter(b=>b.id!=='unsorted'||bookChapters(b.id).length>0);
+ /* 空着的「散页」不占位；有新稿落进去它自己会回来 */
+ /* 插件还没重载时 state 里没有 collections：把现有的稿子先合成一册显示，别看着像空的 */
+ if(!books.length&&all.length) books=[{id:'',title:'全部稿子',brief:'还没分集',updated_at:0,seen_at:0}];
+ if(!books.length&&!all.length) return title('作品架','书架上还空着。')+empty('架上还没书','写过的东西会一本一本立到这里来。');
+ const chars=all.reduce((n,d)=>n+(d.chars||0),0);
+ const bits=[`<b>${books.length}</b> 本`,`<b>${all.length}</b> 篇`];
+ if(chars) bits.push(`<b>${workChars(chars)}</b>`);
+ return title('作品架','书架上立着一本一本——点开哪本，翻哪本。',`<p class="ws-tally">${bits.join(' · ')}</p>`)
+  +`<div class="shelf">${books.map(bookCard).join('')}</div>`;
+}
+
+let mountId=0;
+function edition(v){const text=String(v.body||''),day_label=workWhen(v.written_at);return {text,chars:Array.from(text).length,day_label,created_text:'v'+v.version+' · '+day_label}}
+/* 从书架上那本小书开始：被翻开 → 放大到屏幕中间 → 淡出，交给真正的书页 */
+function flyIn(from,dlg){
+ if(!from||!dlg||typeof from.getBoundingClientRect!=='function')return null;
+ const r=from.getBoundingClientRect();
+ if(!r.width||!r.height)return null;
+ const fly=document.createElement('div');fly.className='bk-fly';fly.setAttribute('aria-hidden','true');
+ fly.style.left=r.left+'px';fly.style.top=r.top+'px';fly.style.width=r.width+'px';fly.style.height=r.height+'px';
+ const nameEl=from.querySelector('.bk-name');
+ fly.innerHTML='<div class="fly-page"></div><div class="fly-cover"><b>'+esc(nameEl?nameEl.textContent:'')+'</b></div>';
+ dlg.appendChild(fly);
+ const k=Math.min(2.4,Math.max(1.8,innerHeight*.72/r.height));
+ const dx=(innerWidth/2)-(r.left+r.width/2),dy=(innerHeight/2)-(r.top+r.height/2);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  fly.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+k.toFixed(3)+')';
+  setTimeout(()=>fly.classList.add('is-open'),340);
+ }));
+ return fly;
+}
+function flyOut(fly){
+ if(!fly)return;
+ fly.classList.add('is-done');
+ setTimeout(()=>fly.remove(),300);
+}
+async function openBook(id,from){
+ const b=bookOf(id),dlg=$('#book-dialog'),host=$('#book-host');if(!b||!dlg||!host)return;
+ const token=++mountId,valid=()=>token===mountId&&dlg.open;
+ dlg.onclose=()=>{if(!dlg.open){mountId++;dlg.classList.remove('bk-wait');dlg.querySelector('.bk-fly')?.remove();window.ConglingDiaryBook?.dispose();host.replaceChildren()}};
+ if(!dlg.open)dlg.showModal();
+ dlg.classList.add('bk-wait');
+ const t0=performance.now();
+ const fly=flyIn(from,dlg);
+ host.textContent='正在装订《'+b.title+'》…';
+ try{
+ const chs=bookChapters(id),items=[];let cursor=0;
+ async function worker(){while(valid()&&cursor<chs.length){const i=cursor++,c=chs[i];let rows=workLoaded.get(c.title);
+ if(!rows||rows[0]?.version!==c.version){rows=await api('/draft-history',{title:c.title});if(!Array.isArray(rows)||!rows.length)throw Error('篇目载入失败');workLoaded.set(c.title,rows)}
+ items[i]={title:c.title,tags:[b.title],versions:rows,selected:0,...edition(rows[0])};}}
+ await Promise.all(Array.from({length:4},worker));if(!valid())return;
+ await window.ConglingDiaryBook.mount(host,{title:b.title,brief:b.brief,version:edition,cover:coverSrc(b)?{src:coverSrc(b),mode:b.cover_mode==='baked'?'baked':'typeset'}:null,get:async()=>({items,signature:displayName,enabled:false}),post:async()=>false});
+ if(!valid())return;
+ /* 等开场动画翻到差不多（至少 760ms），再把真正的书页放出来 */
+ const rest=Math.max(0,760-(performance.now()-t0));
+ if(rest)await new Promise(r=>setTimeout(r,rest));
+ if(!valid())return;
+ dlg.classList.remove('bk-wait');dlg.classList.add('bk-show');flyOut(fly);
+ if(!host.querySelector('[data-ready="true"]')||!items.length||b.updated_at<=b.seen_at)return;
+ await api('/collection/seen',{id});b.seen_at=b.updated_at;
+ for(const card of document.querySelectorAll('.bk[data-book]'))if(card.dataset.book===id)card.querySelector('.bk-new')?.remove();
+ }catch(e){
+  dlg.classList.remove('bk-wait');dlg.classList.add('bk-show');flyOut(fly);
+  if(valid()){if(host.querySelector('[data-ready="true"]'))notify('已读标记未保存');else host.textContent='打开失败，请合上后重试：'+e.message}
+ }
+}
+
+/* 往来手账：按留言 id 定位，不因刷新换页 */
+let gbPick='',gbPaper=0;
+try{gbPaper=Number(localStorage.getItem('life-paper'))||0}catch{}
+const gbSkins=['青山','花笺','星夜'];
+function gbWhen(ms){return new Date(+ms).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}
+function guestbook(){
+ const list=state.guestbook||[],n=list.length,i=Math.max(0,list.findIndex(x=>x.id===gbPick)),m=list[i];
+ const who=esc(displayName),write=`<button class="btn" data-note-new="1">${icon('pen')}写留言</button>`;
+ /* 她还没看到的那条可以撤下（看过/回过就是已经发生过的事了，不给删） */
+ const canDrop=!!m&&!m.reply&&!m.shown_at;
+ const dropBtn=canDrop?`<button type="button" class="gb-del" data-gbdel="${esc(m.id)}" title="她还没看到过，可以撤下">撤下</button>`:'';
+ const motif=`<svg viewBox="0 0 450 90" preserveAspectRatio="none" class="gb-motif" aria-hidden="true">${gbPaper===1?`<g fill="none" stroke="currentColor"><path d="M480 84Q335 78 245 14M390 71Q327 32 315 0M342 54Q275 47 211 63"/>${[[245,14],[289,39],[325,18],[368,59],[213,63],[265,52]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="currentColor">${[0,72,144,216,288].map(a=>`<ellipse cy="-7" rx="4" ry="7" transform="rotate(${a})"/>`).join('')}</g>`).join('')}</g>`:`<circle cx="317" cy="30" r="18" fill="#d69761"/><path fill="currentColor" opacity=".55" d="M0 86L100 56 128 63 187 35 210 45 234 38 335 67 400 26 450 45V90H0Z"/><path fill="currentColor" d="M0 61Q60 37 110 64T240 65L272 49 313 65 348 59 450 87V90H0Z"/>${gbPaper===2?'<path stroke="currentColor" d="M180 11v16m-8-8h16m60-16v10m-5-5h10M99 24v8m-4-4h8"/>':''}`}</svg>`;
+ return `<section id="gb" data-paper="${gbPaper}"><div class="gb-top"><div><h1>留言板</h1><span>共 ${n} 条留言，${list.filter(x=>x.reply).length} 封回信</span></div><div class="gb-papers">${gbSkins.map((t,j)=>`<button data-gbp="${j}" aria-pressed="${gbPaper===j}">${t}</button>`).join('')}</div>${write}</div>
+ <div class="gb-binding"><div class="gb-leaf"><div class="gb-date">我的留言 <time>${m?gbWhen(m.created_at):''}</time></div><div class="gb-lines">${m?esc(m.body):'想说的话，就从这一页开始。'}</div><div class="gb-sign">${m?'望山':write}</div>${motif}</div>
+ <div class="gb-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+ <div class="gb-leaf"><div class="gb-date">${who}的回信 <time>${m?.reply?gbWhen(m.replied_at):''}</time></div><div class="gb-lines">${m?.reply?esc(m.reply):''}</div><div class="gb-sign">${m?.reply?who:''}</div>${motif}</div></div>
+ <div class="gb-turn"><button data-gbi="${i+1}" ${i+1>=n?'disabled':''}>‹ 较早</button><select aria-label="跳转留言" id="gb-index" ${n?'':'disabled'}>${list.map((r,j)=>`<option value="${j}" ${j===i?'selected':''}>${n-j} / ${n}　${esc(Array.from(r.body).slice(0,12).join(''))}${r.reply?' · 有回信':''}</option>`).join('')||'<option>未写</option>'}</select><button data-gbi="${i-1}" ${i===0?'disabled':''}>较新 ›</button>${dropBtn}</div></section>`;
+}
+let gbDropId='';
+function gbDropAsk(id){
+ const dlg=$('#drop-dialog'),m=(state.guestbook||[]).find(x=>x.id===id),txt=$('#drop-text');
+ if(!dlg)return;
+ gbDropId=id;
+ if(txt)txt.textContent=m?('「'+Array.from(String(m.body)).slice(0,24).join('')+(String(m.body).length>24?'…':'')+'」　她还没看到过这条，撤下就没了。'):'她还没看到过这条，撤下就没了。';
+ dlg.showModal();
+ const ok=$('#drop-yes'); if(ok) ok.focus();
+}
+async function gbDropDo(){
+ const dlg=$('#drop-dialog'),btn=$('#drop-yes');
+ if(btn)btn.disabled=true;
+ try{
+  await api('/guestbook/delete',{id:gbDropId});
+  dlg&&dlg.close(); gbDropId=''; gbPick=''; await reload(); notify('已撤下。');
+ }catch(e){ notify(e.message||'没撤下来。'); }
+ finally{ if(btn)btn.disabled=false; }
+}
+function gbGo(i){gbPick=state.guestbook?.[i]?.id||'';const book=$('#gb');if(book)book.outerHTML=guestbook()}
+function openNoteDialog(){
+ const d=$('#note-dialog'); if(!d) return;
+ const f=$('#note-form'); if(f) f.reset();
+ const err=$('#note-error'); if(err) err.textContent='';
+ d.showModal();
+ const ta=$('#note-body'); if(ta) ta.focus();
+}
+async function sendNote(){
+ const ta=$('#note-body'), d=$('#note-dialog'), err=$('#note-error'), btn=$('#note-save');
+ const body=(ta?ta.value:'').trim();
+ if(!body){ if(err)err.textContent='还没写呢。'; return; }
+ if(btn)btn.disabled=true; if(err)err.textContent='';
+ try{
+  await api('/guestbook',{body});gbPick='';
+  d.close(); await reload(); notify('留言留下了，她下一次醒来会看到。');
+ }catch(e){ if(err)err.textContent=e.message||'没留下，再试一次。'; }
+ finally{ if(btn)btn.disabled=false; }
+}
+
+/* ---- 唤醒日志 ----------------------------------------------------------
+   每一次醒来都留着记录：wakes（什么时候、为什么、什么状态）→ sessions →
+   messages 里那条 thought（当时想的全文 + 用了哪些工具）。/api/wake-log 一次给一页。 */
+const WL_SRC={base:'自己的时间',plan:'日程到点',bot:'自己留下的提醒',manual:'管理员唤醒',tick:'在线',day_close:'日终入库'};
+const WL_STATE={done:'做完了',failed:'没跑成'};
+let wlItems=[], wlTotal=0, wlSource='', wlError='', wlBusy=false;
+const wlWhen=ms=>{const d=new Date(Number(ms));return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function wlRow(it){
+ const bits=[];
+ if(it.steps) bits.push(it.steps+' 步');
+ if(it.elapsed_ms) bits.push((it.elapsed_ms/1000).toFixed(1)+' 秒');
+ if(it.reads) bits.push('翻了 '+it.reads+' 页');
+ if(it.provider) bits.push(String(it.provider).split('/').pop());
+ const trace=(it.trace||[]).filter(t=>t.tool);
+ const tools=trace.length?`<div class="wl-tools">${trace.map(t=>`<span class="wl-tool${t.status&&t.status!=='returned'?' is-bad':''}">${esc(t.tool)}</span>`).join('')}</div>`:'';
+ return `<article class="wl-item">
+  <div class="wl-head">
+   <time>${wlWhen(it.due_at)}</time>
+   <span class="wl-src">${esc(WL_SRC[it.source]||it.source)}</span>
+   <span class="wl-state" data-state="${esc(it.status)}">${esc(WL_STATE[it.status]||it.status)}</span>
+   <span class="wl-meta">${esc(bits.join(' · '))}</span>
+  </div>
+  ${it.reason?`<p class="wl-reason">${esc(it.reason)}</p>`:''}
+  ${it.thought?`<div class="wl-thought">${esc(it.thought)}</div>`:`<p class="wl-none">这一趟没留下思考。</p>`}
+  ${tools}
+ </article>`;
+}
+function wakeLogHtml(){
+ const tabs=[['','全部'],['plan','日程'],['bot','自己'],['manual','管理员'],['base','自己的时间'],['tick','在线']];
+ const chips=`<div class="wl-tabs">${tabs.map(([k,n])=>`<button type="button" data-wlsrc="${k}" aria-pressed="${wlSource===k}">${n}</button>`).join('')}</div>`;
+ const body=wlError?`<p class="wl-err" role="alert">${esc(wlError)}</p>`
+  :(wlItems.length?wlItems.map(wlRow).join(''):`<p class="wl-empty">${wlBusy?'正在翻日志…':'这里还没有唤醒记录。'}</p>`);
+ const more=wlItems.length<wlTotal?`<button type="button" class="wl-more" data-wlmore="1">再看 ${Math.min(30,wlTotal-wlItems.length)} 条<small>共 ${wlTotal} 次</small></button>`:'';
+ return title('唤醒日志','每一次醒来都记着：什么时候、为什么醒、想了多久、想了什么。',`<p class="ws-tally"><b>${wlTotal}</b> 次</p>`)
+  +chips+`<div class="wl-list">${body}</div>`+more;
+}
+async function wlFetch(offset){
+ wlBusy=true;wlError='';
+ try{
+  const r=await api('/wake-log',{limit:30,offset,source:wlSource});
+  wlTotal=r.total||0;
+  wlItems=offset?wlItems.concat(r.items||[]):(r.items||[]);
+ }catch(e){wlError=e.message||'读不到唤醒日志';}
+ wlBusy=false;
+}
+function repaintWakeLog(){const box=$('#main');if(view==='wakeLog'&&box)box.innerHTML=wakeLogHtml()}
+async function wakeLog(){wlItems=[];wlTotal=0;await wlFetch(0);return wakeLogHtml()}
+async function wlReload(){await wlFetch(0);repaintWakeLog()}
+async function wlMore(){if(wlBusy)return;await wlFetch(wlItems.length);repaintWakeLog()}
+
+return {start,today,theme:themeChange,afterRender,beforeRender,gallery,stash,rules,peer,schedule,journal,guestbook,works,wakeLog,resetSelection,focus,activities,checkpoint};
 
 })();
 Live.start();init();

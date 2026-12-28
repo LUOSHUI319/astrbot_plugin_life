@@ -73,6 +73,35 @@ def _migrate(db):
     if cols:
         db.execute("CREATE UNIQUE INDEX IF NOT EXISTS outcomes_key ON outcomes(op_key) WHERE op_key<>''")
 
+    # 2026-12-28：作品分集（书架上的书）。老库的 drafts 补一列 collection，
+    # 老稿子全部先归到「散页」这本书里，之后用 life_studio 再分。
+    try:
+        dcols = {item[1] for item in db.execute('PRAGMA table_info(drafts)')}
+    except Exception:
+        dcols = set()
+    if dcols and 'collection' not in dcols:
+        db.execute("ALTER TABLE drafts ADD COLUMN collection TEXT NOT NULL DEFAULT 'unsorted'")
+    if dcols:
+        row = db.execute("SELECT 1 FROM collections WHERE id='unsorted'").fetchone()
+        if not row:
+            last = db.execute('SELECT coalesce(max(written_at),0) FROM drafts').fetchone()[0] or 0
+            db.execute("INSERT OR IGNORE INTO collections(id,title,brief,created_at,updated_at,seen_at) "
+                       "VALUES('unsorted','散页','还没归进哪本书的稿子',?,?,0)", (last, last))
+        db.execute("UPDATE drafts SET collection='unsorted' WHERE collection='' OR collection IS NULL")
+
+    # 2026-12-29：书的封面。老库的 collections 补三列（cover / cover_mode / cover_at）。
+    try:
+        ccols = {item[1] for item in db.execute('PRAGMA table_info(collections)')}
+    except Exception:
+        ccols = set()
+    if ccols:
+        if 'cover' not in ccols:
+            db.execute("ALTER TABLE collections ADD COLUMN cover TEXT NOT NULL DEFAULT ''")
+        if 'cover_mode' not in ccols:
+            db.execute("ALTER TABLE collections ADD COLUMN cover_mode TEXT NOT NULL DEFAULT ''")
+        if 'cover_at' not in ccols:
+            db.execute("ALTER TABLE collections ADD COLUMN cover_at INTEGER NOT NULL DEFAULT 0")
+
 
 class Store:
     def __init__(self, path):

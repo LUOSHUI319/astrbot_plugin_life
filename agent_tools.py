@@ -251,10 +251,25 @@ class WakeAgent:
         from .board_tools import build_tools
         from .journal_tool import JournalTool
         from .studio import StudioTool, SearchTool
+        from .chat_context import MessageContextTool
+        from .guestbook import GuestbookTool
         # 档位机制已移除：自己的手全部挂上，不再按档位裁剪。
         # 闸不在这里——写入时仍要过额度、安静时段、风险边界那几道。
-        for tool in [*build_tools(self.core,self.scheduler),JournalTool(core=self.core),StudioTool(core=self.core)]:
+        for tool in [*build_tools(self.core,self.scheduler),JournalTool(core=self.core),
+                     StudioTool(core=self.core),
+                     MessageContextTool(core=self.core,host=self.context),
+                     GuestbookTool(core=self.core)]:
             tools.add_tool(tool)
+        # 2026-12-28：以前独处里没有「把消息发出去」这张牌——心里想说什么只能在思考里说，
+        # 找不到发送的工具（README 说独处不主动发消息，但望山要她能发到自己 QQ）。
+        # 这里把宿主那个 send_message_to_user 挂进来；发到别的会话仍受它的管理员检查。
+        try:
+            from astrbot.core.tools.registry import get_builtin_tool_class
+            sender = get_builtin_tool_class('send_message_to_user')
+            if sender is not None:
+                tools.add_tool(sender())
+        except Exception:
+            logger.debug('[life] 发送消息工具挂载失败', exc_info=True)
         # 工具层：先给目录，挑中之后再调 life_tool_open 把具体插件工具挂进来。
         try:
             from .toollayer import build_tools as build_layer_tools

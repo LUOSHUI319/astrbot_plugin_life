@@ -1,0 +1,50 @@
+/* ---- 唤醒日志（.wl-）----------------------------------------------------
+   编年体：一条一条往下排。每条 = 时间 / 来源 / 状态 / 步数 ↓ 缘由 ↓ 思考全文 ↓ 用了哪些工具
+   配色仍用主题变量（--fg / --dim / --rule / --accent / --wash / --sheet）。 */
+
+.wl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.wl-tabs button{padding:6px 14px;border:1px solid var(--rule);border-radius:9px;background:none;
+  color:var(--dim);font-size:12.5px;cursor:pointer;transition:border-color .15s,color .15s}
+.wl-tabs button:hover{border-color:var(--accent);color:var(--accent)}
+.wl-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--wash);color:var(--accent)}
+
+.wl-list{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.wl-item{position:relative;padding:18px 24px 16px 26px;background:var(--sheet);
+  border:1px solid var(--rule);border-radius:var(--radius-card,14px);min-width:0}
+.wl-item:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;
+  background:var(--accent);opacity:.4}
+.wl-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.wl-head time{font:600 14.5px/1.4 Consolas,ui-monospace,monospace;color:var(--fg);
+  letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.wl-src{font-size:11.5px;color:var(--accent);background:var(--wash);padding:2px 9px;border-radius:20px}
+.wl-state{font-size:11.5px;color:var(--dim)}
+.wl-state[data-state=failed]{color:var(--state-bad,#a0555f)}
+.wl-meta{margin-left:auto;font-size:11.5px;color:var(--dim);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.wl-reason{margin:8px 0 0;font-size:12.5px;line-height:1.75;color:var(--dim);
+  padding-left:12px;border-left:2px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere}
+.wl-thought{margin-top:12px;font:15.5px/1.95 var(--serif);letter-spacing:.25px;color:var(--fg);
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.wl-none{margin:10px 0 0;font-size:12.5px;color:var(--dim)}
+
+.wl-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.wl-tool{font:11px/1.5 Consolas,ui-monospace,monospace;color:var(--dim);background:var(--surface-soft);
+  border-radius:6px;padding:3px 8px;letter-spacing:.2px}
+.wl-tool.is-bad{color:var(--state-bad,#a0555f)}
+
+.wl-empty,.wl-err{margin:0;padding:26px 2px;font-size:13px;color:var(--dim)}
+.wl-err{color:var(--state-bad,#a0555f)}
+.wl-more{display:block;margin:22px auto 0;padding:9px 22px;border:1px solid var(--rule);
+  border-radius:10px;background:none;color:var(--fg);font-size:13px;cursor:pointer}
+.wl-more:hover{border-color:var(--accent);color:var(--accent)}
+.wl-more small{color:var(--dim);margin-left:6px;font-size:11.5px}
+
+/* 导航多了「唤醒日志」这一格：横排补到 9 列，手机上 5 列两行 */
+@media(max-width:850px){body[data-theme] .sidebar nav{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:560px){body[data-theme] .sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px){
+  .wl-item{padding:15px 16px 14px 20px}
+  .wl-thought{font-size:15px;line-height:1.9}
+  .wl-meta{margin-left:0;width:100%}
+}

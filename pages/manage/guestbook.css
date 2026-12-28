@@ -1,0 +1,35 @@
+.note-dialog{width:min(560px,94vw);max-height:92dvh;overflow:auto}
+.note-field{display:block;margin-top:6px}
+.note-field span{display:block;margin-bottom:6px;font-size:12.5px;color:var(--dim)}
+.note-field textarea{display:block;width:100%;min-height:130px;padding:12px 14px;box-sizing:border-box;
+  border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--fg);
+  font:15px/1.85 var(--serif);resize:vertical}
+.note-field textarea:focus{outline:none;border-color:var(--accent)}
+.note-hint{margin:10px 0 0;font-size:12px;color:var(--dim)}
+.note-error{margin:8px 0 0;min-height:16px;font-size:12px;color:var(--state-bad,#a0555f)}
+
+
+#gb{--leaf:#f9f8ee;--pen:#303f39;--tone:#42695e;--line:#5876682b;--cloth:#46675e;max-width:1100px;margin:auto}
+#gb[data-paper="1"]{--leaf:#fff7f2;--pen:#543c42;--tone:#965060;--cloth:#955b62;--line:#a6687729}
+#gb[data-paper="2"]{--leaf:#202e43;--pen:#f7ecd9;--tone:#ebc58b;--cloth:#101e31;--line:#cadffc25}
+.gb-top,.gb-turn,.gb-date,.gb-papers{display:flex;align-items:center;gap:12px}.gb-top{flex-wrap:wrap;margin:8px 0 24px}.gb-top>div:first-child{margin-right:auto}.gb-top h1{font:600 30px/1.5 var(--serif);margin:0}.gb-top span{font-size:13px;color:var(--dim)}
+#gb :is(.gb-papers,.gb-turn) button,#gb-index{border:0;background:none;color:var(--fg);font:14px var(--serif);cursor:pointer;padding:9px 10px}
+#gb .gb-papers button:before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#52796d;margin-right:6px}#gb .gb-papers button:nth-child(2):before{background:#bd7987}#gb .gb-papers button:nth-child(3):before{background:#394e73}#gb .gb-papers button[aria-pressed=true]{border-bottom:2px solid currentColor}
+.gb-binding{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 14px 17px;border-radius:17px;background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 4px),var(--cloth);box-shadow:0 15px 34px -18px #172a4699,inset 0 0 0 5px #0001;outline:1px dashed #fff6;outline-offset:-6px}
+.gb-leaf{position:relative;min-width:0;min-height:clamp(400px,57vh,660px);padding:36px 10% 85px;background:var(--leaf);border-radius:8px 3px 3px 8px;box-shadow:inset -18px 0 22px -18px #24140048,0 2px #cfc7b5,0 4px var(--leaf);color:var(--pen);overflow:hidden}
+.gb-leaf:last-child{border-radius:3px 8px 8px 3px;box-shadow:inset 18px 0 22px -18px #24140048,0 2px #cfc7b5,0 4px var(--leaf)}
+.gb-rings{position:absolute;inset:4% auto 4% 50%;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.gb-rings i{width:53px;height:10px;background:linear-gradient(#785328,#fcecc0 34%,#b18c52 72%,#624528);border-radius:6px;box-shadow:0 3px 3px #24180055,7px 0 0 -1px #423b32,-7px 0 0 -1px #423b32}
+.gb-date{justify-content:space-between;color:var(--tone);font:600 19px/1.5 var(--serif);border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:20px;flex-wrap:wrap}.gb-date time{font:13px Georgia}
+.gb-lines{font:18px/36px var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;min-height:180px;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px)}.gb-leaf:last-child .gb-lines,.gb-sign{font:20px/36px KaiTi,STKaiti,var(--serif);color:var(--tone)}.gb-sign{text-align:right;margin-top:18px}.gb-motif{position:absolute;bottom:0;left:0;width:100%;height:75px;color:var(--tone);opacity:.36}.gb-leaf:first-child svg.gb-motif{transform:scaleX(-1)}
+.gb-turn{justify-content:center;margin:15px 0}#gb .gb-turn button:disabled{opacity:.42;cursor:default}#gb-index{max-width:50%;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;text-overflow:ellipsis}#gb-index option{background:var(--paper)}
+#note-dialog #note-body{line-height:32px;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) 0 12px;min-height:220px}
+.hero-actions{flex-wrap:wrap}
+@media(max-width:740px){.gb-binding{grid-template-columns:100%;padding:9px 10px 12px;gap:15px}.gb-rings{display:none}.gb-leaf{min-height:240px;padding:22px 7% 55px}.gb-lines{min-height:72px}.gb-motif{height:45px}.gb-top>div:first-child{width:100%}.gb-top,.gb-turn,.gb-papers{gap:4px}#gb .gb-papers button{padding:9px 5px}.gb-top{justify-content:space-between}.gb-date{font-size:17px}.gb-date time{font-size:11px}}
+
+.gb-leaf:first-child .gb-motif circle{display:none}
+
+/* 「撤下」：只在那条她还没看到的时候出现 */
+#gb .gb-del{margin-left:6px;padding:4px 3px;font-size:12px;color:var(--dim);
+  border-bottom:1px dashed currentColor}
+#gb .gb-del:hover{color:var(--state-bad,#a0555f)}

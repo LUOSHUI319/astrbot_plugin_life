@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(
 CREATE TABLE IF NOT EXISTS revisions(record_id TEXT NOT NULL REFERENCES records(id),version INTEGER NOT NULL,author TEXT NOT NULL,payload TEXT NOT NULL CHECK(json_valid(payload)),created_at INTEGER NOT NULL,PRIMARY KEY(record_id,version));
 CREATE TABLE IF NOT EXISTS diary_grants(record_id TEXT PRIMARY KEY REFERENCES records(id), version INTEGER NOT NULL, grant_id TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS drafts(title TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL,
- written_at INTEGER NOT NULL, PRIMARY KEY(title,version));
+ written_at INTEGER NOT NULL, collection TEXT NOT NULL DEFAULT 'unsorted', PRIMARY KEY(title,version));
 CREATE TABLE IF NOT EXISTS focus_state(
  record_id TEXT PRIMARY KEY REFERENCES records(id), mode TEXT NOT NULL CHECK(mode IN('open','waiting','parked','closed')),
  resume_ms INTEGER, version INTEGER NOT NULL, changed_at INTEGER NOT NULL);
@@ -120,3 +120,32 @@ CREATE TABLE IF NOT EXISTS wake_progress(
  wake_id TEXT PRIMARY KEY, session_id TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT '',
  note TEXT NOT NULL DEFAULT '', artifact TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS wake_progress_at ON wake_progress(updated_at);
+
+
+-- 2026-12-28：主动发消息时留下的「来路」。不进聊天记录，只跟着那个会话的上下文被看到。
+CREATE TABLE IF NOT EXISTS chat_context(
+ id TEXT PRIMARY KEY, umo TEXT NOT NULL, at_ms INTEGER NOT NULL,
+ about TEXT NOT NULL DEFAULT '', body TEXT NOT NULL,
+ wake_id TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS chat_context_umo ON chat_context(umo, at_ms);
+
+
+-- 2026-12-28：作品集（一本"书"）。书架上一本本摆着，稿子（drafts）用 collection 指到自己的书。
+-- seen_at 是最后一次翻开的时刻：updated_at 比它新，书架上的书就挂一个小提示。
+CREATE TABLE IF NOT EXISTS collections(
+ id TEXT PRIMARY KEY, title TEXT NOT NULL UNIQUE, brief TEXT NOT NULL DEFAULT '',
+ created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, seen_at INTEGER NOT NULL DEFAULT 0,
+ cover TEXT NOT NULL DEFAULT '', cover_mode TEXT NOT NULL DEFAULT '', cover_at INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS collections_updated ON collections(updated_at);
+-- cover：书的封面（media/journal/<名字>，和手札配图同一个目录）；
+-- cover_mode：'baked' 图里自带书名 / 'typeset' 图 + 书页上另排书名。
+
+
+-- 2026-12-28：留言板。望山留的言（不强制、只是让独处看一眼）和她的回言。
+-- shown_at：第一次在独处材料里亮过的时刻；read_at：望山看过回言的时刻。
+CREATE TABLE IF NOT EXISTS guestbook(
+ id TEXT PRIMARY KEY, body TEXT NOT NULL, created_at INTEGER NOT NULL,
+ shown_at INTEGER NOT NULL DEFAULT 0,
+ reply TEXT NOT NULL DEFAULT '', replied_at INTEGER NOT NULL DEFAULT 0,
+ read_at INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS guestbook_created ON guestbook(created_at);

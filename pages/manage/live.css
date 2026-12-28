@@ -161,6 +161,11 @@ html body[data-skin] .lj-calendar .sc-cal{background:none!important;box-shadow:n
 .cl-sec h3{font:600 16px/1.5 var(--serif);color:var(--ink)}
 .cl-sec ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 .cl-sec li{font-size:14px;line-height:1.8;color:var(--sub)}
+/* 更新页里的轻标记：**加粗** 与 ==强调色== */
+.cl-lead b,.cl-sec h3 b,.cl-sec li b{color:var(--ink);font-weight:600}
+.cl-hl{background:none;color:var(--accent);font-weight:600;font-style:normal}
+.cl-lead .cl-hl{color:var(--accent)}
+.cl-sec li .cl-hl{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1px}
 @media(max-width:630px){
  .cl-intro{flex-direction:column;align-items:flex-start;gap:12px}
  .cl-logo{width:64px;height:64px}

@@ -17,6 +17,8 @@ DEFAULT_SOLO_PROMPT = (
     '翻阅过去的记忆，或者暂时什么都不做。\n'
     '想做某件事时，可以先查看工具目录，那里会告诉你有哪些能力、怎样打开对应的使用说明。\n'
     '如果希望以后继续某件事情，可以给自己留下日程、提醒、手札或作品。\n'
+    '想到给谁发消息（发一句话、一张图）的时候，先用 life_message_context 把这条消息的来路记下来；'
+    '下一轮对话里你会因此记得当时为什么发它。想知道别的会话最近聊了什么，也可以用它看一眼。\n'
     '如果暂时不想做什么，可以自然结束本次独处，或者自行决定休息一段时间。\n'
     '不需要为了证明自己正在运行而强行做事，也不需要每次都进行总结或汇报。'
 )
@@ -179,6 +181,12 @@ class Thinker:
             logger.debug('[life] 连续性材料生成失败', exc_info=True)
         hints = activity_hints_text(self.config)
         prompt,refs = assemble(frame,prof,tool_index=tool_index,continuity=continuity,hints=hints)
+        try:
+            from . import guestbook
+            note = await asyncio.to_thread(guestbook.wake_block, self.core)
+            if note: prompt += '\n' + note
+        except Exception:
+            logger.debug('[life] 留言没挂上', exc_info=True)
         from .host import persona as resolve
         persona = await resolve(self.context,self.config,self.umo)
         persona_id = persona.get('name') if isinstance(persona, dict) else None

@@ -752,6 +752,59 @@ class LifeCore:
             row=db.execute("SELECT value FROM metadata WHERE key='runtime_overrides'").fetchone()
             return json.loads(row[0]) if row else {}
 
+
+    def see_collection(self, id_):
+        """翻开一本书：把这本书的「看过时间」往前推，架上的小提示就消了。"""
+        with self.store.transaction() as db:
+            row = db.execute('SELECT id FROM collections WHERE id=?', (str(id_ or ''),)).fetchone()
+            if not row:
+                raise LifeError('NOT_FOUND', '书架上没有这本书', 404)
+            db.execute('UPDATE collections SET seen_at=? WHERE id=?', (int(self.clock()), str(id_)))
+        return {'ok': True}
+
+    def wake_log(self, limit=30, offset=0, source=''):
+        """唤醒日志：每一次醒来的缘由、状态，和那一刻的思考全文（面板「唤醒日志」页用）。"""
+        try: limit = int(limit)
+        except Exception: limit = 30
+        try: offset = int(offset)
+        except Exception: offset = 0
+        limit = max(1, min(limit, 100)); offset = max(0, offset)
+        source = str(source or '').strip()
+        # 日志只收真的跑过的：到点跑完的、跑失败的。还没到点的排程和拍不算。
+        where, args = " WHERE status IN ('done','failed')", []
+        if source:
+            where += ' AND source=?'; args = [source]
+        with self.store.read() as db:
+            total = db.execute('SELECT count(*) FROM wakes' + where, args).fetchone()[0]
+            wakes = [dict(r) for r in db.execute(
+                'SELECT id,source,due_at,window_end,status,reason,created_at FROM wakes' + where +
+                ' ORDER BY due_at DESC, rowid DESC LIMIT ? OFFSET ?', args + [limit, offset])]
+            items = []
+            for w in wakes:
+                s = db.execute('SELECT id,status,created_at FROM sessions WHERE wake_id=? '
+                               'ORDER BY created_at DESC LIMIT 1', (w['id'],)).fetchone()
+                thought = {}
+                if s:
+                    m = db.execute("SELECT payload FROM messages WHERE session_id=? AND kind='thought' "
+                                   "ORDER BY id DESC LIMIT 1", (s['id'],)).fetchone()
+                    if m:
+                        try: thought = json.loads(m['payload'])
+                        except Exception: thought = {}
+                trace = [{'tool': x.get('tool') or '', 'status': x.get('status') or '',
+                          'ms': x.get('elapsed_ms') or 0, 'chars': x.get('output_chars') or 0}
+                         for x in (thought.get('trace') or []) if isinstance(x, dict)]
+                items.append({
+                    'id': w['id'], 'source': w['source'], 'due_at': w['due_at'],
+                    'window_end': w['window_end'], 'status': w['status'], 'reason': w['reason'],
+                    'created_at': w['created_at'],
+                    'session_id': s['id'] if s else '', 'session_status': s['status'] if s else '',
+                    'thought': str(thought.get('text') or ''), 'steps': thought.get('steps') or 0,
+                    'elapsed_ms': thought.get('elapsed_ms') or 0, 'reads': thought.get('reads') or 0,
+                    'chars': thought.get('chars') or 0, 'provider': str(thought.get('provider') or ''),
+                    'trace': trace, 'has_thought': bool(thought.get('text')),
+                })
+        return {'total': total, 'items': items}
+
     def snapshot(self):
         with self.store.read() as db:
             p = self._profile(db)
@@ -761,7 +814,18 @@ class LifeCore:
                     'unassigned':db.execute("SELECT count(*) FROM records r WHERE kind='journal' AND NOT EXISTS(SELECT 1 FROM journal_owner WHERE record_id=r.id)").fetchone()[0],
                     'today_count':db.execute("SELECT count(*) FROM sessions WHERE created_at>=?",(int(datetime.fromisoformat(day).replace(tzinfo=ZoneInfo(p['timezone'])).timestamp()*1000),)).fetchone()[0],
                     'runtime':getattr(self,'runtime',{'mode':'preview'}),
-                    'drafts':[dict(r) for r in db.execute('SELECT title,version,written_at,substr(body,1,180) AS preview FROM drafts d WHERE version=(SELECT max(version) FROM drafts WHERE title=d.title) ORDER BY written_at DESC LIMIT 60')],
+                    'drafts':[dict(r) for r in db.execute(
+                        'SELECT title,version,written_at,collection,length(body) AS chars,'
+                        '(SELECT count(*) FROM drafts x WHERE x.title=d.title) AS versions,'
+                        'substr(body,1,180) AS preview FROM drafts d '
+                        'WHERE version=(SELECT max(version) FROM drafts WHERE title=d.title) '
+                        'ORDER BY written_at DESC LIMIT 240')],
+                    'collections':[dict(r) for r in db.execute(
+                        'SELECT id,title,brief,created_at,updated_at,seen_at,cover,cover_mode,cover_at '
+                        'FROM collections ORDER BY updated_at DESC LIMIT 120')],
+                    'guestbook':[dict(r) for r in db.execute(
+                        'SELECT id,body,created_at,shown_at,reply,replied_at,read_at FROM guestbook '
+                        'ORDER BY created_at DESC LIMIT 200')],
                     'focus': attention.states(db,self.clock()),
                     'next_wake': next((dict(w) for w in db.execute("SELECT source,due_at,reason FROM wakes WHERE status='pending' AND window_end>? ORDER BY due_at LIMIT 1", (self.clock(),))),None),
                     'records': self._records(db, archived=True),

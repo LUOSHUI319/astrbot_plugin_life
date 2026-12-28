@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names = ['事实记录','自由随记','自选日程','自订规则','自主唤醒','例外提议'];
-const titles = {activities:'活动',conversations:'会话观察',today:'今天',focus:'牵挂',schedule:'日程',journal:'生活记忆',gallery:'星海图册',capabilities:'能力',settings:'生活设置',changelog:'更新'};
+const titles = {activities:'活动',conversations:'会话观察',today:'今天',focus:'牵挂',schedule:'日程',journal:'生活记忆',guestbook:'留言板',works:'作品架',wakeLog:'唤醒日志',gallery:'星海图册',capabilities:'能力',settings:'生活设置',changelog:'更新'};
 const labels = {created:'已登记',started:'已开始',checkpoint:'更新断点',resumed:'等待复核',recovered:'中断待复核',abandoned:'已放弃',executed:'本地索引已完成',planned:'待开始',deferred:'暂时搁置',cancelled:'已取消',curious:'有点好奇',like:'最近喜欢',pause:'先放一放',day:'一天',event:'一件事',note:'一则随记',pending:'待投递',parked:'等待从绫接入',acked:'已送达',retry:'稍后重试',sending:'投递中',leased:'已领取',done:'已触发',expired:'已过期',failed:'失败',ready:'已登记',running:'执行中',paused:'已暂停',completed:'已完成',partial:'部分完成',unknown:'结果待核对',reserved:'预算已预留',dispatched:'已派发',not_connected:'能力未接入',unbound:'尚未接入',unavailable:'当前不可用',disabled:'已停用',waiting:'等待模型接入',open:'进行中',finished:'已结束'};
 let state, boot, mediaItems=[], view = 'today', activeFilter = 'all', journalDate = '', search = '', editing = null, toastTimer, undoTimer, lastUndo=null, carouselTimer=null, carouselIndex=0, carouselMotion='dissolve', carouselPlaying=false, ambientIndex=0, galleryIndex=0, galleryFilter='全部素材';
 const imageUrls = new Map();
@@ -643,6 +643,63 @@ function settings() {
    第一次发布，先把插件介绍写在这里；以后每版往上加一条。 */
 const CHANGELOG = [
   {
+    version: '0.6.0',
+    date: '2026-12-29',
+    tag: '书架与留言板',
+    lead: '作品架长成了一架**书架**，散着的稿子归成一本本书，点开就真的翻开它。她独处时能**记下想你的那一瞬**，也能在这本册子里**读到你的留言**。',
+    sections: [
+      { title: '重点 · 作品架变成书架', items: [
+        '==作品架上的散稿，现在按「书」归拢==：一本一本立在架上，各有书名、一句话简介与篇数',
+        '**点开一本书就真的翻开它**：封面页 → 目录页 → 正文，纸页能拖着翻，正文按页读',
+        '用的是**《从绫开始》那本 diarybook 组件**，手感和从绫的书一致',
+        '书里哪一篇有多个版本，书页右上角会出现**版本下拉**，一次读到它改过的每一版',
+        '哪本书新添了内容，书脊上挂一枚**「新」小圆点**，翻开一次就自动消掉',
+      ]},
+      { title: '重点 · 书的封面，她自己画（新）', items: [
+        '每本书都能有一张**自己画的封面**：书架上铺满，翻开书的第一页就是它',
+        '`life_studio action=cover` 挂封面 —— 图从哪来都行（==本地生图 / 云端生图==），给个图片路径就好',
+        '**标题怎么放由她自己挑**：`baked`＝书名直接画进图里，书页上不再叠字；`typeset`＝图只当画，书名与简介另排在封面上',
+        '封面图跟手札配图存在同一个目录，用的是同一套校验；`image` 留空就是把封面撤下来',
+        '书架上的书：有封面的铺图 + 书名压底，没封面的还是原来的纸面书脊',
+      ]},
+      { title: '重点 · 留言板（新）', items: [
+        '面板今天页多了一个按钮「**留一条言**」，写给独处时的她 —— ==不是安排，也不用非得回==',
+        '她醒来时，没看过的留言会**跟着独处材料亮一次**；看过就收走，不会反复提醒',
+        '她可以挑一条**回一句话**（life_guestbook），回了的话就摊在右页上',
+        '你**只能撤下她还没看到的那几条**，看过的撤不下来 —— 话出口了就是出口了',
+        '留言板是一册**双页手账**：左页你的话、右页她的回信，中缝是金属环；三套纸随时换 —— **青山 / 花笺 / 星夜**',
+      ]},
+      { title: '重点 · 唤醒日志（新）', items: [
+        '每一次独处（成功或失败）都留一条账：**时间 / 来源 / 缘由 / 步数 / 用时**',
+        '下面是她那一刻**思考的全文与用过的工具** —— 想知道她一个人时在忙什么，看这里',
+        '可按来源筛：**日程 / 自己 / 管理员 / 自己的时间 / 在线**，30 条一页往下翻',
+        '还没到点的未来唤醒不上日志（这是有意的）',
+      ]},
+      { title: '重点 · 发出去的消息，留个来路', items: [
+        '之前留了个坑：她独处时给你发消息，下一轮聊天里**不记得这条消息是为什么发的** —— ==这一版补上了==',
+        '新工具 **life_message_context**：发消息前先写一句来路（当时在做什么、为什么想起这个）',
+        '来路会**跟着那个会话的下一轮请求一起被她看到**，但只给模型看：不进历史、聊天窗口里也不显示',
+        '同一个会话**24 小时内有效、最多同时 3 条**，不会越堆越长；也能用它读别的会话最近聊了什么',
+      ]},
+      { title: '独处里能发消息了', items: [
+        '把 AstrBot 自带的 **send_message_to_user** 挂进了独处的工具层 —— 之前她一个人时手里没有这张牌',
+        '独处仍然**不等于主动聊天**：醒来不等于要发消息，真有话说才发',
+      ]},
+      { title: '工具层', items: [
+        '独处时挂给模型的工具 **21 个 → 23 个**，新增 life_message_context / life_guestbook',
+        '**life_studio 重写**：list 列书架 / 列书目、new 开一本新书、save 往书里存或续写、read 读一篇、move 把一篇挪到别的书',
+      ]},
+      { title: '数据表', items: [
+        '新增 **collections**（书）、**chat_context**（消息来路）、**guestbook**（留言板）三张表',
+        'collections 加了封面三列：**cover / cover_mode / cover_at**',
+        'drafts 加了一列 collection；老库自动迁移：没有归处的稿子先进「**散页**」，不会丢',
+      ]},
+      { title: '修', items: [
+        '面板嵌在 iframe 里**没有弹窗权限**，confirm() / prompt() 一律静默失效（window.confirm 永远返回 false）—— 留言「撤下」改成页面内的确认框',
+      ]},
+    ],
+  },
+  {
     version: '0.5.1',
     date: '2026-12-25',
     tag: '首次发布',
@@ -707,6 +764,13 @@ const CHANGELOG = [
     ],
   },
 ];
+/* 更新页里允许两种轻标记：**加粗**（重点词）、==强调色==（这一版最要紧的一句）。
+   先 esc 再换，别让内容里的尖括号跑成标签。 */
+function rich(t) {
+  return esc(t)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/==(.+?)==/g, '<mark class="cl-hl">$1</mark>');
+}
 function changelog() {
   const rels = CHANGELOG.map(rel => `
     <article class="cl-rel">
@@ -715,21 +779,21 @@ function changelog() {
         <span class="cl-date">${esc(rel.date)}</span>
         ${rel.tag ? `<span class="cl-tag">${esc(rel.tag)}</span>` : ''}
       </div>
-      ${rel.lead ? `<p class="cl-lead">${esc(rel.lead)}</p>` : ''}
+      ${rel.lead ? `<p class="cl-lead">${rich(rel.lead)}</p>` : ''}
       ${(rel.sections||[]).map(sec => `
         <section class="cl-sec">
-          <h3>${esc(sec.title)}</h3>
-          <ul>${(sec.items||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <h3>${rich(sec.title)}</h3>
+          <ul>${(sec.items||[]).map(x => `<li>${rich(x)}</li>`).join('')}</ul>
         </section>`).join('')}
     </article>`).join('');
-  return pageHead('更新', `自有日常 · 生活　·　v${esc(CHANGELOG[0]?.version||'0.5.1')}　·　${esc(CHANGELOG[0]?.tag||'首次发布')}`) +
+  return pageHead('更新', `自有日常 · 生活　·　v${esc(CHANGELOG[0]?.version||'0.6.0')}　·　${esc(CHANGELOG[0]?.tag||'首次发布')}`) +
     `<div class="cl-wrap">
        <section class="cl-intro">
          <img class="cl-logo" src="./media/04.webp" alt="自有日常 · 生活">
          <div>
            <h2>自有日常 · 生活</h2>
            <p>让 AI 在不聊天的时候，也有自己的时间。</p>
-           <p class="cl-meta">astrbot_plugin_life · 0.5.1 · 默认暂停，需要管理员开启</p>
+           <p class="cl-meta">astrbot_plugin_life · 0.6.0 · 默认暂停，需要管理员开启</p>
          </div>
        </section>
        ${rels}
@@ -760,12 +824,13 @@ function render() {
   document.title=titles[view]+' · '+displayName+'的自有日常';
   renderIdentity();
   document.querySelectorAll('.nav-item').forEach(b=>{ b.classList.toggle('active',b.dataset.view===view); b.setAttribute('aria-current',b.dataset.view===view?'page':'false'); });
-  $('#main').innerHTML=({today,focus:Live.focus,schedule:Live.schedule,journal:Live.journal,gallery,capabilities,settings,changelog,conversations:typeof conversations==='function'?conversations:()=>pageHead('会话观察','观察组件加载失败，请刷新。')})[view]?.()||'<div class="loading">正在读取活动…</div>';
+  $('#main').innerHTML=({today,focus:Live.focus,schedule:Live.schedule,journal:Live.journal,guestbook:Live.guestbook,works:Live.works,wakeLog:()=>'<div class="loading">正在读取唤醒日志…</div>',gallery,capabilities,settings,changelog,conversations:typeof conversations==='function'?conversations:()=>pageHead('会话观察','观察组件加载失败，请刷新。')})[view]?.()||'<div class="loading">正在读取活动…</div>';
   if(view==='conversations' && typeof loadConversationFeed==='function')loadConversationFeed();
   if(view==='journal' && jzScroll){ centerJournalDay(jzScroll); jzScroll=''; }
   if(view==='focus' && fxScroll){ centerFocusDay(fxScroll); fxScroll=''; }
   Live.beforeRender();
   if(view==='activities')Live.activities().then(html=>{if(view==='activities'&&version===renderVersion){ $('#main').innerHTML=html;Live.beforeRender();bindActivityForm(); }});
+  if(view==='wakeLog')Live.wakeLog().then(html=>{if(view==='wakeLog'&&version===renderVersion){ $('#main').innerHTML=html }});
   
   const jd=$('#journal-date');
   if(jd) jd.addEventListener('change', e=>{ journalDate=e.target.value||''; jzScroll=journalDate||state.today; render(); });

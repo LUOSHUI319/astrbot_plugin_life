@@ -42,6 +42,24 @@ class DraftQuery(StrictBody):
     title: str = Field(min_length=1,max_length=80)
 
 
+class GuestbookBody(StrictBody):
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class GuestbookDeleteBody(StrictBody):
+    id: str = Field(min_length=1, max_length=80)
+
+
+class CollectionSeenBody(StrictBody):
+    id: str = Field(min_length=1, max_length=80)
+
+
+class WakeLogBody(StrictBody):
+    limit: int = Field(default=30, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
+    source: str = Field(default='', max_length=20)
+
+
 class FocusBody(StrictBody):
     record_id: str = Field(min_length=1, max_length=100)
     mode: str = Field(pattern='^(open|waiting|parked|closed)$')
@@ -292,7 +310,7 @@ def create_app(core, demo=False, worker=False, media_root=None):
         return JSONResponse({'code': 'BAD_BODY', 'message': f'提交的内容格式不对（{hint}），检查一下再试'}, 422)
 
     @app.get('/api/bootstrap')
-    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.5.3', 'tools': 'local', 'journal_media': '/api/journal-media/'}
+    def bootstrap(): return {'token': token, 'demo': demo, 'version': '0.6.0', 'tools': 'local', 'journal_media': '/api/journal-media/'}
 
     @app.get('/api/state')
     def state(): return core.snapshot()
@@ -359,6 +377,22 @@ def create_app(core, demo=False, worker=False, media_root=None):
 
     @app.post('/api/wakes')
     def wake(body: WakeBody): return scheduler.add(ADMIN, **body.model_dump())
+
+    @app.post('/api/wake-log')
+    def wake_log(body: WakeLogBody): return core.wake_log(**body.model_dump())
+
+    @app.post('/api/collection/seen')
+    def collection_seen(body: CollectionSeenBody): return core.see_collection(body.id)
+
+    @app.post('/api/guestbook')
+    def guestbook_add(body: GuestbookBody):
+        from . import guestbook
+        return guestbook.add(core, body.body)
+
+    @app.post('/api/guestbook/delete')
+    def guestbook_delete(body: GuestbookDeleteBody):
+        from . import guestbook
+        return guestbook.remove(core, body.id)
 
     @app.post('/api/wake-now')
     def now_wake():raise LifeError('NO_HOST','请在 AstrBot 内使用管理员唤醒')
@@ -502,7 +536,7 @@ def create_app(core, demo=False, worker=False, media_root=None):
 
     @app.get('/{filename}')
     def asset(filename: str):
-        if filename not in ('app.js', 'style.css', 'landscape.svg', 'shadow.css', 'shadow.js','live.js','live.css','theme.css','library.js','theme-boot.js'):
+        if filename not in ('app.js', 'style.css', 'landscape.svg', 'shadow.css', 'shadow.js','live.js','live.css','theme.css','works.css','wake-log.css','diarybook.css','diarybook.js','guestbook.css','library.js','theme-boot.js'):
             return JSONResponse({'message': '页面不存在'}, 404)
         return FileResponse(assets / filename)
 
@@ -1091,7 +1125,7 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
                 base = here[:-len('bootstrap')] + 'journal-media/'
         except Exception:
             base = ''
-        return ok({'token': '', 'demo': False, 'version': '0.5.3', 'tools': 'host',
+        return ok({'token': '', 'demo': False, 'version': '0.6.0', 'tools': 'host',
                    'journal_media': base})
 
     async def journal_media_view(filename):
@@ -1143,6 +1177,24 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
 
     async def messages(session_id: str):
         return ok(await asyncio.to_thread(scheduler.messages, session_id))
+
+    async def wake_log():
+        body = WakeLogBody(**await read_body())
+        return ok(await asyncio.to_thread(lambda: core.wake_log(**body.model_dump())))
+
+    async def collection_seen():
+        body = CollectionSeenBody(**await read_body())
+        return ok(await asyncio.to_thread(core.see_collection, body.id))
+
+    async def guestbook_add():
+        body = GuestbookBody(**await read_body())
+        from . import guestbook
+        return ok(await asyncio.to_thread(guestbook.add, core, body.body))
+
+    async def guestbook_delete():
+        body = GuestbookDeleteBody(**await read_body())
+        from . import guestbook
+        return ok(await asyncio.to_thread(guestbook.remove, core, body.id))
 
     async def write():
         body = WriteBody(**await read_body())
@@ -1446,6 +1498,10 @@ def register_routes(context, core, scheduler=None, delivery=None, plugin_name='a
         ('/media', media, ['GET']),
         ('/records/<record_id>/history', history, ['GET']),
         ('/sessions/<session_id>/messages', messages, ['GET']),
+        ('/wake-log', wake_log, ['POST']),
+        ('/collection/seen', collection_seen, ['POST']),
+        ('/guestbook', guestbook_add, ['POST']),
+        ('/guestbook/delete', guestbook_delete, ['POST']),
         ('/records', write, ['POST']),
         ('/records/<record_id>/archive', archive, ['POST']),
         ('/diary-grant', grant, ['POST']),
